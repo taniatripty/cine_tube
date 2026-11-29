@@ -1,7 +1,7 @@
 
 import Link from "next/link"
 import {
-  ArrowLeft,
+  
   Clapperboard,
   Film,
   Home,

@@ -1,5 +1,5 @@
 import React from "react"
 
 export default function AdminDashboard() {
-  return <div>Admin Dashboard</div>
+  return <div> This is Admin Dashboard</div>
 }
