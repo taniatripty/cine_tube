@@ -192,7 +192,7 @@ function ReviewCard({ review }: { review: MyReview }) {
         </ul>
       )}
 
-      {/* Edit / Delete actions (PENDING only) */}
+      {/* Edit / Delete actions */}
       <ReviewActions review={review} />
     </article>
   )

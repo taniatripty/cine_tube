@@ -254,13 +254,39 @@ function DeleteReviewButton({ review }: { review: MyReview }) {
 // ── Exported composite ────────────────────────────────────────────────────────
 
 export function ReviewActions({ review }: { review: MyReview }) {
-  // Only PENDING reviews can be edited or deleted (backend enforces this too)
-  if (review.status !== "PENDING") return null
+  const isApproved = review.status === "APPROVED"
 
   return (
     <div className="flex gap-2 border-t px-4 py-3">
-      <EditReviewSheet review={review} />
-      <DeleteReviewButton review={review} />
+      {isApproved ? (
+        <>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled
+            aria-label={`Edit review for ${review.media.title}`}
+            title="Cannot edit an approved review"
+          >
+            <Pencil className="size-3.5" aria-hidden="true" />
+            Edit
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            disabled
+            aria-label={`Delete review for ${review.media.title}`}
+            title="Cannot delete an approved review"
+          >
+            <Trash2 className="size-3.5" aria-hidden="true" />
+            Delete
+          </Button>
+        </>
+      ) : (
+        <>
+          <EditReviewSheet review={review} />
+          <DeleteReviewButton review={review} />
+        </>
+      )}
     </div>
   )
 }
