@@ -21,6 +21,7 @@ import { getMediaById } from "@/services/media.services"
 import MediaCheckoutButtons from "./MediaCheckoutButtons"
 import MediaTrailerPlayer from "./MediaTrailerPlayer"
 import ReactionPicker from "./ReactionPicker"
+import ReviewComments from "./ReviewComments"
 import ReviewSpoilerContent from "./ReviewSpoilerContent"
 import WatchlistButton from "./WatchlistButton"
 import { MediaComment, MediaDetails } from "@/types/media.types"
@@ -109,22 +110,22 @@ function UserAvatar({
   )
 }
 
-const getCommentReplies = (
-  comment: MediaComment,
-  allComments: MediaComment[],
-): MediaComment[] => {
-  const replies = [
-    ...(comment.replies ?? []),
-    ...allComments.filter((item) => item.parentId === comment.id),
-  ]
-  const uniqueReplies = new Map<string, MediaComment>()
-  for (const reply of replies) {
-    uniqueReplies.set(reply.id, reply)
-  }
-  return [...uniqueReplies.values()]
-}
-
 const countComments = (comments: MediaComment[]): number => {
+  const getCommentReplies = (
+    comment: MediaComment,
+    allComments: MediaComment[],
+  ): MediaComment[] => {
+    const replies = [
+      ...(comment.replies ?? []),
+      ...allComments.filter((item) => item.parentId === comment.id),
+    ]
+    const uniqueReplies = new Map<string, MediaComment>()
+    for (const reply of replies) {
+      uniqueReplies.set(reply.id, reply)
+    }
+    return [...uniqueReplies.values()]
+  }
+
   const visited = new Set<string>()
   const visit = (comment: MediaComment) => {
     if (visited.has(comment.id)) return
@@ -133,97 +134,6 @@ const countComments = (comments: MediaComment[]): number => {
   }
   comments.forEach(visit)
   return visited.size
-}
-
-function CommentThread({
-  comment,
-  allComments,
-  mediaId,
-  reviewId,
-  currentUserId,
-  ancestorIds = [],
-}: {
-  comment: MediaComment
-  allComments: MediaComment[]
-  mediaId: string
-  reviewId: string
-  currentUserId?: string
-  ancestorIds?: string[]
-}) {
-  const commenter =
-    comment.user?.name ?? comment.user?.username ?? "Viewer"
-  const commentDate = formatDate(comment.createdAt)
-  const currentAncestorIds = [...ancestorIds, comment.id]
-  const replies = getCommentReplies(comment, allComments).filter(
-    (reply) => !currentAncestorIds.includes(reply.id),
-  )
-  const replyHref = `/comment?mediaId=${encodeURIComponent(mediaId)}&reviewId=${encodeURIComponent(reviewId)}&parentId=${encodeURIComponent(comment.id)}`
-
-  const userActiveReaction = comment.commentLikes?.find(
-    (item) => item.userId === currentUserId,
-  )?.type
-
-  return (
-    <li className="rounded-xl border bg-card/60 p-4 transition hover:bg-card">
-      <div className="flex items-start gap-3">
-        <UserAvatar name={commenter} image={comment.user?.image} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <span className="font-semibold text-foreground">{commenter}</span>
-            {comment.user?.role && (
-              <span className="rounded-md border border-border/60 bg-muted/50 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground uppercase">
-                {comment.user.role}
-              </span>
-            )}
-            {commentDate && (
-              <time className="text-xs text-muted-foreground">
-                · {commentDate}
-              </time>
-            )}
-          </div>
-
-          <p className="mt-2 whitespace-pre-line text-sm leading-6 text-foreground/90">
-            {comment.content}
-          </p>
-
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <ReactionPicker
-              targetId={comment.id}
-              targetType="comment"
-              reactions={comment.commentLikes ?? []}
-              initialActiveReaction={userActiveReaction}
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              nativeButton={false}
-              render={<Link href={replyHref} />}
-              className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
-            >
-              <MessageCircle className="size-3.5" aria-hidden="true" />
-              Reply
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {replies.length > 0 && (
-        <ul className="mt-4 space-y-3 border-l-2 border-border/60 pl-3 sm:pl-4">
-          {replies.map((reply) => (
-            <CommentThread
-              key={reply.id}
-              comment={reply}
-              allComments={allComments}
-              mediaId={mediaId}
-              reviewId={reviewId}
-              currentUserId={currentUserId}
-              ancestorIds={currentAncestorIds}
-            />
-          ))}
-        </ul>
-      )}
-    </li>
-  )
 }
 
 export default function MediaDetailsPage({
@@ -691,9 +601,6 @@ async function MediaDetailsContent({
                     review._count?.comments ??
                     review.commentCount ??
                     countComments(comments)
-                  const topLevelComments = comments.filter(
-                    (comment) => !comment.parentId,
-                  )
                   const reviewer =
                     review.user?.name ?? review.user?.username ?? "Viewer"
                   const reviewDate = formatDate(review.createdAt)
@@ -800,50 +707,14 @@ async function MediaDetailsContent({
                         </Button>
                       </div>
 
-                      {/* Comments Thread Section */}
-                      <div
-                        id={`comments-${review.id}`}
-                        className="mt-4 rounded-xl border border-border/50 bg-muted/20 p-4"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                            Comments ({commentCount})
-                          </h3>
-                          <Button
-                            variant="outline"
-                            size="xs"
-                            nativeButton={false}
-                            render={
-                              <Link
-                                href={`/comment?mediaId=${encodeURIComponent(media.id)}&reviewId=${encodeURIComponent(review.id)}`}
-                              />
-                            }
-                            className="text-xs"
-                          >
-                            <MessageCircle className="size-3 mr-1" aria-hidden="true" />
-                            Add comment
-                          </Button>
-                        </div>
-
-                        {topLevelComments.length > 0 ? (
-                          <ul className="mt-3 space-y-3">
-                            {topLevelComments.map((comment) => (
-                              <CommentThread
-                                key={comment.id}
-                                comment={comment}
-                                allComments={comments}
-                                mediaId={media.id}
-                                reviewId={review.id}
-                                currentUserId={currentUserId}
-                              />
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="mt-2 text-xs text-muted-foreground">
-                            No comments yet. Start the conversation!
-                          </p>
-                        )}
-                      </div>
+                      {/* Comments Thread Section — collapsed by default */}
+                      <ReviewComments
+                        comments={comments}
+                        commentCount={commentCount}
+                        mediaId={media.id}
+                        reviewId={review.id}
+                        currentUserId={currentUserId}
+                      />
                     </article>
                   )
                 })}
