@@ -35,18 +35,25 @@ export function CreateTagManager({
     }
 
     setIsPending(true)
-    const loadingId = toast.loading("Creating tag...")
 
     try {
-      const result = await createTagAction({ name: trimmedName })
-      toast.dismiss(loadingId)
-
-      if (!result.success) {
-        toast.error("Could not create tag", {
-          description: result.message,
+      const createTagPromise = createTagAction({ name: trimmedName }).then(
+        (actionResult) => {
+          if (!actionResult.success) {
+            throw new Error(actionResult.message || "Could not create tag.")
+          }
+          return actionResult
+        },
+      )
+      const result = await toast
+        .promise(createTagPromise, {
+          loading: "Creating tag...",
+          success: (actionResult) =>
+            actionResult.message || "Tag created successfully.",
+          error: (error) =>
+            error instanceof Error ? error.message : "Could not create tag.",
         })
-        return
-      }
+        .unwrap()
 
       setName("")
       if (result.tag) {
@@ -59,14 +66,9 @@ export function CreateTagManager({
               ),
         )
       }
-      toast.success(result.message || "Tag created successfully.")
       router.refresh()
     } catch (error) {
       console.error("Create tag form submission failed:", error)
-      toast.dismiss(loadingId)
-      toast.error("Something went wrong", {
-        description: "Please try again.",
-      })
     } finally {
       setIsPending(false)
     }

@@ -1,5 +1,5 @@
 import { Suspense } from "react"
-import { AlertCircle, Tags } from "lucide-react"
+import { Tags } from "lucide-react"
 
 import { getAllTags } from "@/services/tag.services"
 import type { Tag } from "@/types/tag.types"
@@ -22,23 +22,11 @@ async function CreateTagsContent() {
   }
 
   return (
-    <>
-      {errorMessage && (
-        <div
-          className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300"
-          role="status"
-        >
-          <AlertCircle className="size-5 shrink-0" aria-hidden="true" />
-          <p>{errorMessage}</p>
-        </div>
-      )}
-
-      <CreateTagManager
-        key={tags.map((tag) => tag.id).join(",")}
-        initialTags={tags}
-        loadError={errorMessage}
-      />
-    </>
+    <CreateTagManager
+      key={tags.map((tag) => tag.id).join(",")}
+      initialTags={tags}
+      loadError={errorMessage}
+    />
   )
 }
 

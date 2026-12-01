@@ -2,14 +2,13 @@
 
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import { ArrowLeft, Star, Tag } from "lucide-react"
+import { ArrowLeft, Star, Tag as TagIcon } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  createReviewAction,
-} from "@/services/review.services"
+import { createReviewAction } from "@/services/review.services"
 import type { CreateReviewActionResult } from "@/types/review.types"
 import type { Tag } from "@/types/tag.types"
 
@@ -28,6 +27,11 @@ export default function ReviewForm({
   const [result, setResult] = useState<CreateReviewActionResult | null>(null)
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([])
 
+  const showValidationError = (message: string) => {
+    setResult({ success: false, message })
+    toast.error("Could not submit review", { description: message })
+  }
+
   const toggleTag = (tagId: string) => {
     setSelectedTagIds((prev) =>
       prev.includes(tagId)
@@ -41,10 +45,7 @@ export default function ReviewForm({
     setResult(null)
 
     if (!mediaId) {
-      setResult({
-        success: false,
-        message: "A media ID is required to submit a review.",
-      })
+      showValidationError("A media ID is required to submit a review.")
       return
     }
 
@@ -53,18 +54,12 @@ export default function ReviewForm({
     const content = String(formData.get("content") ?? "").trim()
 
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      setResult({
-        success: false,
-        message: "Choose a rating from 1 to 5.",
-      })
+      showValidationError("Choose a rating from 1 to 5.")
       return
     }
 
     if (!content) {
-      setResult({
-        success: false,
-        message: "Write a review before submitting.",
-      })
+      showValidationError("Write a review before submitting.")
       return
     }
 
@@ -78,12 +73,19 @@ export default function ReviewForm({
         ...(selectedTagIds.length > 0 ? { tagIds: selectedTagIds } : {}),
       })
       setResult(actionResult)
+      if (actionResult.success) {
+        toast.success("Review submitted", {
+          description:
+            actionResult.message || "Your review was created successfully.",
+        })
+      } else {
+        toast.error("Could not submit review", {
+          description: actionResult.message || "Please try again.",
+        })
+      }
     } catch (error) {
       console.error("Review form submission failed:", error)
-      setResult({
-        success: false,
-        message: "Unable to submit your review. Please try again.",
-      })
+      showValidationError("Unable to submit your review. Please try again.")
     } finally {
       setIsPending(false)
     }
@@ -174,7 +176,10 @@ export default function ReviewForm({
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <Label className="inline-flex items-center gap-1.5">
-                    <Tag className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                    <TagIcon
+                      className="size-3.5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                     Tags (optional)
                   </Label>
                   {selectedTagIds.length > 0 && (

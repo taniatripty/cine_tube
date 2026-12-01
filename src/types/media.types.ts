@@ -1,4 +1,5 @@
 import { ContentReactionType } from "./reaction.types"
+import type { Tag } from "./tag.types"
 
 export type MediaGenre = {
   id: string
@@ -109,11 +110,7 @@ export type MediaUser = {
   } | null
 }
 
-export type MediaReviewTag = {
-  id: string
-  name: string
-  createdAt?: string
-}
+export type MediaReviewTag = Pick<Tag, "id" | "name" | "createdAt">
 
 export type MediaReview = {
   id: string
