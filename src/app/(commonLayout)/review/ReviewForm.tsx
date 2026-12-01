@@ -9,9 +9,11 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import {
   createReviewAction,
-  type CreateReviewActionResult,
-  type ReviewTag,
 } from "@/services/review.services"
+import type {
+  CreateReviewActionResult,
+  ReviewTag,
+} from "@/types/review.types"
 
 type ReviewFormProps = {
   mediaId: string

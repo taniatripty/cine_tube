@@ -10,7 +10,8 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { getMyReviews, type MyReview } from "@/services/review.services"
+import { getMyReviews } from "@/services/review.services"
+import type { MyReview } from "@/types/review.types"
 import { ReviewActions } from "./ReviewActions"
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

@@ -1,7 +1,8 @@
 import { Suspense } from "react"
 import { AlertCircle, ShieldCheck } from "lucide-react"
 
-import { getAllReviews, type AdminReview } from "@/services/review.services"
+import { getAllReviews } from "@/services/review.services"
+import type { AdminReview } from "@/types/review.types"
 import { ApproveReviewTable } from "./ApproveReviewTable"
 
 async function ApproveReviewContent() {

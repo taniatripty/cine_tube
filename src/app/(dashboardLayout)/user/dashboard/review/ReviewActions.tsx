@@ -21,8 +21,8 @@ import {
 import {
   deleteReviewAction,
   updateReviewAction,
-  type MyReview,
 } from "@/services/review.services"
+import type { MyReview } from "@/types/review.types"
 
 // ── Edit sheet ────────────────────────────────────────────────────────────────
 

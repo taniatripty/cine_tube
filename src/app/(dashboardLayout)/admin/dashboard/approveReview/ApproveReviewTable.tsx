@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Film, Loader2, ShieldCheck, Star, Tag } from "lucide-react"
+import { Film, Loader2, ShieldCheck, Star, Tag, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -28,10 +28,10 @@ import {
 } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 import {
+  deleteReviewAction,
   moderateReviewAction,
-  type AdminReview,
-  type ReviewStatus,
 } from "@/services/review.services"
+import type { AdminReview, ReviewStatus } from "@/types/review.types"
 
 const REVIEW_STATUS_OPTIONS: { value: ReviewStatus; label: string }[] = [
   { value: "PENDING", label: "Pending" },
@@ -235,6 +235,71 @@ function ModerateReviewSheet({ review }: { review: AdminReview }) {
   )
 }
 
+function DeleteReviewButton({ review }: { review: AdminReview }) {
+  const router = useRouter()
+  const [isPending, setIsPending] = useState(false)
+
+  const confirmDelete = async () => {
+    setIsPending(true)
+    const loadingId = toast.loading("Deleting review...")
+
+    try {
+      const result = await deleteReviewAction(review.id)
+      toast.dismiss(loadingId)
+
+      if (result.success) {
+        toast.success("Review deleted", {
+          description: `The review for "${review.media.title}" has been removed.`,
+        })
+        router.refresh()
+      } else {
+        toast.error("Could not delete review", {
+          description: result.message,
+        })
+      }
+    } catch {
+      toast.dismiss(loadingId)
+      toast.error("Something went wrong", {
+        description: "Please try again.",
+      })
+    } finally {
+      setIsPending(false)
+    }
+  }
+
+  const handleClick = () => {
+    toast("Delete this review?", {
+      description: `"${review.media.title}" — this action cannot be undone.`,
+      duration: 8000,
+      action: {
+        label: "Yes, delete",
+        onClick: confirmDelete,
+      },
+      cancel: {
+        label: "Cancel",
+        onClick: () => {},
+      },
+    })
+  }
+
+  return (
+    <Button
+      variant="destructive"
+      size="sm"
+      disabled={isPending}
+      onClick={handleClick}
+      aria-label={`Delete review for ${review.media.title}`}
+    >
+      {isPending ? (
+        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+      ) : (
+        <Trash2 className="size-3.5" aria-hidden="true" />
+      )}
+      Delete
+    </Button>
+  )
+}
+
 export function ApproveReviewTable({ reviews }: { reviews: AdminReview[] }) {
   const [statusFilter, setStatusFilter] = useState<"ALL" | ReviewStatus>("ALL")
 
@@ -402,7 +467,10 @@ export function ApproveReviewTable({ reviews }: { reviews: AdminReview[] }) {
 
                     {/* Action */}
                     <TableCell className="text-right">
-                      <ModerateReviewSheet review={review} />
+                      <div className="flex justify-end gap-2">
+                        <ModerateReviewSheet review={review} />
+                        <DeleteReviewButton review={review} />
+                      </div>
                     </TableCell>
                   </TableRow>
                 )

@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 
-import { getAllTags, type ReviewTag } from "@/services/review.services"
+import { getAllTags } from "@/services/review.services"
+import type { ReviewTag } from "@/types/review.types"
 import ReviewForm from "./ReviewForm"
 
 type ReviewPageProps = {

@@ -8,89 +8,22 @@ import {
   CONTENT_REACTION_TYPES,
   mapReactionCounts,
   type ContentReactionType,
-  type ReactionActionResult,
-  type ReactionCountGroup,
 } from "@/types/reaction.types"
-
-// ── My Reviews types ──────────────────────────────────────────────────────────
-
-export type ReviewMedia = {
-  id: string
-  title: string
-  synopsis: string
-  poster: string | null
-  backdrop: string | null
-  type: string
-  releaseYear: number | null
-  averageRating: number | null
-  reviewCount: number
-}
-
-export type ReviewLike = {
-  userId: string
-  reviewId: string
-  type: ContentReactionType
-  createdAt: string
-}
-
-export type CommentLike = {
-  userId: string
-  commentId: string
-  type: ContentReactionType
-  createdAt: string
-}
-
-export type ReviewComment = {
-  id: string
-  userId: string
-  reviewId: string
-  parentId: string | null
-  content: string
-  status: string
-  moderatedById: string | null
-  moderatedAt: string | null
-  createdAt: string
-  updatedAt: string
-  commentLikes: CommentLike[]
-}
-
-export type ReviewTag = {
-  id: string
-  name: string
-  slug?: string
-}
-
-export type ReviewStatus = "PENDING" | "APPROVED" | "REJECTED" | "UNPUBLISHED"
-
-export type AdminReviewUser = {
-  id: string
-  name: string
-  email: string
-  image: string | null
-}
-
-export type MyReview = {
-  id: string
-  userId: string
-  mediaId: string
-  rating: number
-  content: string
-  isSpoiler: boolean
-  status: string
-  moderatedById: string | null
-  moderatedAt: string | null
-  moderationNote: string | null
-  createdAt: string
-  updatedAt: string
-  media: ReviewMedia
-  tags?: ReviewTag[]
-  reviewLikes: ReviewLike[]
-  comments: ReviewComment[]
-}
-
-export type AdminReview = MyReview & {
-  user?: AdminReviewUser | null
-}
+import type {
+  AdminReview,
+  CreateReviewActionResult,
+  CreateReviewInput,
+  DeleteReviewActionResult,
+  ModerateReviewActionResult,
+  ModerateReviewInput,
+  MyReview,
+  ReviewReactionActionResult,
+  ReviewReactionApiData,
+  ReviewStatus,
+  ReviewTag,
+  UpdateReviewActionResult,
+  UpdateReviewInput,
+} from "@/types/review.types"
 
 export async function getAllTags(): Promise<ApiResponse<ReviewTag[]>> {
   return httpClient.get<ReviewTag[]>("/tags/all")
@@ -102,26 +35,6 @@ export async function getAllReviews(): Promise<ApiResponse<AdminReview[]>> {
 
 export async function getMyReviews(): Promise<ApiResponse<MyReview[]>> {
   return httpClient.get<MyReview[]>("/reviews")
-}
-
-export type CreateReviewInput = {
-  mediaId: string
-  rating: number
-  content: string
-  isSpoiler?: boolean
-  tagIds?: string[]
-}
-
-export type CreateReviewActionResult = Pick<
-  ApiErrorResponse,
-  "success" | "message"
->
-
-export type ReviewReactionActionResult = ReactionActionResult
-
-type ReviewReactionApiData = {
-  reaction: { type: ContentReactionType } | null
-  reactionCounts: ReactionCountGroup[]
 }
 
 export async function createReview<TData = unknown>(
@@ -227,16 +140,6 @@ export async function removeReviewReactionAction(
 
 // ── Update / Delete ───────────────────────────────────────────────────────────
 
-export type UpdateReviewInput = {
-  rating?: number
-  content?: string
-  isSpoiler?: boolean
-  tagIds?: string[]
-}
-
-export type UpdateReviewActionResult = Pick<ApiErrorResponse, "success" | "message">
-export type DeleteReviewActionResult = Pick<ApiErrorResponse, "success" | "message">
-
 const normalizeTagIds = (tagIds?: string[]): string[] | undefined => {
   if (tagIds === undefined) return undefined
   return Array.from(
@@ -316,13 +219,6 @@ export async function deleteReviewAction(
     return { success: false, message: "Delete failed due to an unexpected error." }
   }
 }
-
-export type ModerateReviewInput = {
-  status: ReviewStatus
-  moderationNote?: string
-}
-
-export type ModerateReviewActionResult = Pick<ApiErrorResponse, "success" | "message">
 
 const VALID_REVIEW_STATUSES: readonly ReviewStatus[] = [
   "PENDING",
