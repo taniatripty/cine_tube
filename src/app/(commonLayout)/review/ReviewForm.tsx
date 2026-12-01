@@ -10,14 +10,12 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   createReviewAction,
 } from "@/services/review.services"
-import type {
-  CreateReviewActionResult,
-  ReviewTag,
-} from "@/types/review.types"
+import type { CreateReviewActionResult } from "@/types/review.types"
+import type { Tag } from "@/types/tag.types"
 
 type ReviewFormProps = {
   mediaId: string
-  tags?: ReviewTag[]
+  tags?: Tag[]
   tagLoadError?: string
 }
 

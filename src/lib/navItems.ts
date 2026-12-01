@@ -68,6 +68,12 @@ export const adminNavSections: NavSection[] = [
         icon: "MessageSquare",
         roles: ["ADMIN"],
       },
+      {
+        title: "Review Tags",
+        href: "/admin/dashboard/createTags",
+        icon: "Tags",
+        roles: ["ADMIN"],
+      },
     ],
   },
 ]

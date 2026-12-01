@@ -1,4 +1,5 @@
 import type { ApiErrorResponse } from "@/types/api.types"
+import type { Tag } from "@/types/tag.types"
 import type {
   ContentReactionType,
   ReactionActionResult,
@@ -45,12 +46,6 @@ export type ReviewComment = {
   commentLikes: CommentLike[]
 }
 
-export type ReviewTag = {
-  id: string
-  name: string
-  slug?: string
-}
-
 export type ReviewStatus = "PENDING" | "APPROVED" | "REJECTED" | "UNPUBLISHED"
 
 export type AdminReviewUser = {
@@ -74,7 +69,7 @@ export type MyReview = {
   createdAt: string
   updatedAt: string
   media: ReviewMedia
-  tags?: ReviewTag[]
+  tags?: Tag[]
   reviewLikes: ReviewLike[]
   comments: ReviewComment[]
 }

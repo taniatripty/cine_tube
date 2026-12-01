@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 
-import { getAllTags } from "@/services/review.services"
-import type { ReviewTag } from "@/types/review.types"
+import { getAllTags } from "@/services/tag.services"
+import type { Tag } from "@/types/tag.types"
 import ReviewForm from "./ReviewForm"
 
 type ReviewPageProps = {
@@ -33,7 +33,7 @@ async function ReviewContent({ searchParams }: ReviewPageProps) {
   const normalizedMediaId =
     typeof mediaId === "string" ? mediaId.trim() : ""
 
-  let tags: ReviewTag[] = []
+  let tags: Tag[] = []
   let tagLoadError: string | undefined
 
   if (normalizedMediaId) {

@@ -20,14 +20,9 @@ import type {
   ReviewReactionActionResult,
   ReviewReactionApiData,
   ReviewStatus,
-  ReviewTag,
   UpdateReviewActionResult,
   UpdateReviewInput,
 } from "@/types/review.types"
-
-export async function getAllTags(): Promise<ApiResponse<ReviewTag[]>> {
-  return httpClient.get<ReviewTag[]>("/tags/all")
-}
 
 export async function getAllReviews(): Promise<ApiResponse<AdminReview[]>> {
   return httpClient.get<AdminReview[]>("/reviews/all")
