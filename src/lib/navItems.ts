@@ -22,31 +22,31 @@ export const adminNavSections: NavSection[] = [
     items: [
       {
         title: "Media (Movies & Series)",
-        href: "/media",
+        href: "/admin/dashboard/media",
         icon: "Clapperboard",
         roles: ["ADMIN"],
       },
       {
         title: "Seasons",
-        href: "/season",
+        href: "/admin/dashboard/season",
         icon: "Layers",
         roles: ["ADMIN"],
       },
       {
         title: "Episodes",
-        href: "/episode",
+        href: "/admin/dashboard/episode",
         icon: "PlaySquare",
         roles: ["ADMIN"],
       },
       {
         title: "Cast & Crew",
-        href: "/person",
+        href: "/admin/dashboard/person",
         icon: "UserRoundPlus",
         roles: ["ADMIN"],
       },
       {
         title: "Streaming Platforms",
-        href: "/streamingPlatform",
+        href: "/admin/dashboard/streamingPlatform",
         icon: "Tv",
         roles: ["ADMIN"],
       },
