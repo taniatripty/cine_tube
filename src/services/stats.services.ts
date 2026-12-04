@@ -78,6 +78,45 @@ export type AdminStats = {
   )[]
 }
 
+export type UserStats = {
+  account: {
+    createdAt: string
+    status: string
+  }
+  contributions: {
+    reviews: {
+      total: number
+      pending: number
+      approved: number
+      rejected: number
+      unpublished: number
+    }
+    comments: number
+  }
+  engagement: {
+    watchlistItems: number
+  }
+  payments: {
+    total: number
+    paid: number
+    unpaid: number
+    refunded: number
+    paidAmountByCurrency: { currency: string; amount: string }[]
+  }
+  mediaAccess: {
+    total: number
+    byType: Record<string, number>
+  }
+  subscriptions: {
+    total: number
+    byStatus: Record<string, number>
+  }
+}
+
 export async function getAdminStats(): Promise<ApiResponse<AdminStats>> {
   return httpClient.get<AdminStats>("/stats")
+}
+
+export async function getMyStats(): Promise<ApiResponse<UserStats>> {
+  return httpClient.get<UserStats>("/stats/me")
 }
