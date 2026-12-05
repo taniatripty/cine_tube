@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Clapperboard, Menu, Search } from "lucide-react"
+import { Clapperboard, Menu } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -17,7 +17,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { Input } from "@/components/ui/input"
 
 const navigationLinks = [
   { label: "Home", href: "/" },
@@ -43,7 +42,6 @@ export function NavbarSkeleton() {
           </span>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden h-9 w-56 rounded-md bg-muted/60 animate-pulse sm:block lg:w-72" />
           <div className="h-9 w-24 rounded-md bg-muted/60 animate-pulse" />
         </div>
       </div>
@@ -95,10 +93,9 @@ function NavbarContent() {
       ? "/admin/dashboard"
       : "/user/dashboard"
 
-  const navLinks = [
-    ...navigationLinks,
-    // ...(user ? [{ label: "Dashboard", href: dashboardHref }] : []),
-  ]
+  const navLinks = user
+    ? [...navigationLinks, { label: "Dashboard", href: dashboardHref }]
+    : navigationLinks
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -131,31 +128,6 @@ function NavbarContent() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <form
-            action="/search"
-            role="search"
-            className="hidden w-56 items-center gap-2 sm:flex lg:w-72"
-          >
-            <label htmlFor="navbar-search" className="sr-only">
-              Search movies and shows
-            </label>
-            <Input
-              id="navbar-search"
-              name="q"
-              type="search"
-              placeholder="Search movies and shows"
-              className="h-9"
-            />
-            <Button
-              type="submit"
-              variant="ghost"
-              size="icon"
-              aria-label="Search"
-            >
-              <Search aria-hidden="true" />
-            </Button>
-          </form>
-
           {authPending ? (
             <div
               className="hidden h-9 w-40 animate-pulse rounded-md bg-muted sm:block"
@@ -163,13 +135,6 @@ function NavbarContent() {
             />
           ) : user ? (
             <div className="hidden items-center gap-3 sm:flex">
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<Link href={dashboardHref} />}
-              >
-                Dashboard
-              </Button>
               <div className="max-w-40 text-right">
                 <p className="truncate text-sm font-medium">{user.name}</p>
                 <p className="truncate text-xs text-muted-foreground">
@@ -229,20 +194,6 @@ function NavbarContent() {
                     {link.label}
                   </Button>
                 ))}
-                <form action="/search" role="search" className="mt-3 flex gap-2">
-                  <label htmlFor="mobile-navbar-search" className="sr-only">
-                    Search movies and shows
-                  </label>
-                  <Input
-                    id="mobile-navbar-search"
-                    name="q"
-                    type="search"
-                    placeholder="Search movies and shows"
-                  />
-                  <Button type="submit" size="icon" aria-label="Search">
-                    <Search aria-hidden="true" />
-                  </Button>
-                </form>
                 {authPending ? null : user ? (
                   <div className="mt-3 space-y-3 rounded-md border p-3">
                     <div className="min-w-0">
@@ -251,14 +202,6 @@ function NavbarContent() {
                         {user.email}
                       </p>
                     </div>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      nativeButton={false}
-                      render={<Link href={dashboardHref} />}
-                    >
-                      Dashboard
-                    </Button>
                     <form action={handleLogOut}>
                       <Button type="submit" variant="outline" className="w-full">
                         Log out
