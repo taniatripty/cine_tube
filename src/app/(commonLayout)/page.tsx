@@ -4,6 +4,7 @@ import AboutUs from "../features/home/AboutUs";
 import Banner from "../features/home/Banner";
 import FAQ from "../features/home/FAQ";
 import Media from "../features/home/media";
+import NewAddedMedia from "../features/home/newAddedmedia";
 import PopularSeries from "../features/home/popularSeries";
 import SubscriptionPlan from "../features/home/subscriptionPlan";
 import TopRatedMedia from "../features/home/topratedmedia";
@@ -47,6 +48,22 @@ export default function Home({ searchParams }: HomeProps) {
         }
       >
         <PopularSeries />
+      </Suspense>
+      <Suspense
+        fallback={
+          <section className="px-4 py-10 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl">
+              <h2 className="text-2xl font-bold tracking-tight">
+                Newly added
+              </h2>
+              <p className="mt-4 text-sm text-muted-foreground">
+                Loading newly added titles...
+              </p>
+            </div>
+          </section>
+        }
+      >
+        <NewAddedMedia />
       </Suspense>
       <Suspense
         fallback={
