@@ -44,8 +44,8 @@ function StatusBadge({ status }: { status: string }) {
 
 function StarRow({ rating }: { rating: number }) {
   return (
-    <span className="flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
-      {Array.from({ length: 5 }, (_, i) => (
+    <span className="flex items-center gap-0.5" aria-label={`${rating} out of 10 stars`}>
+      {Array.from({ length: 10 }, (_, i) => (
         <Star
           key={i}
           className={`size-3.5 ${

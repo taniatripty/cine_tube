@@ -53,8 +53,8 @@ export default function ReviewForm({
     const rating = Number(formData.get("rating"))
     const content = String(formData.get("content") ?? "").trim()
 
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      showValidationError("Choose a rating from 1 to 5.")
+    if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
+      showValidationError("Choose a rating from 1 to 10.")
       return
     }
 
@@ -150,15 +150,20 @@ export default function ReviewForm({
                 <select
                   id="review-rating"
                   name="rating"
-                  defaultValue="5"
+                  defaultValue="10"
                   required
                   className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <option value="5">5 - Excellent</option>
-                  <option value="4">4 - Very good</option>
-                  <option value="3">3 - Good</option>
-                  <option value="2">2 - Fair</option>
-                  <option value="1">1 - Poor</option>
+                  <option value="10">10 - Outstanding</option>
+                  <option value="9">9 - Excellent</option>
+                  <option value="8">8 - Very good</option>
+                  <option value="7">7 - Good</option>
+                  <option value="6">6 - Above average</option>
+                  <option value="5">5 - Average</option>
+                  <option value="4">4 - Below average</option>
+                  <option value="3">3 - Fair</option>
+                  <option value="2">2 - Poor</option>
+                  <option value="1">1 - Very poor</option>
                 </select>
               </div>
 

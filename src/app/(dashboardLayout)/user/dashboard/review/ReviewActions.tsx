@@ -41,8 +41,8 @@ function EditReviewSheet({ review }: { review: MyReview }) {
     const content = String(fd.get("content") ?? "").trim()
     const isSpoiler = fd.get("isSpoiler") === "on"
 
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      setMessage({ ok: false, text: "Choose a rating from 1 to 5." })
+    if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
+      setMessage({ ok: false, text: "Choose a rating from 1 to 10." })
       return
     }
     if (!content) {
@@ -123,11 +123,16 @@ function EditReviewSheet({ review }: { review: MyReview }) {
                 required
                 className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <option value="5">5 — Excellent</option>
-                <option value="4">4 — Very good</option>
-                <option value="3">3 — Good</option>
-                <option value="2">2 — Fair</option>
-                <option value="1">1 — Poor</option>
+                <option value="10">10 — Outstanding</option>
+                <option value="9">9 — Excellent</option>
+                <option value="8">8 — Very good</option>
+                <option value="7">7 — Good</option>
+                <option value="6">6 — Above average</option>
+                <option value="5">5 — Average</option>
+                <option value="4">4 — Below average</option>
+                <option value="3">3 — Fair</option>
+                <option value="2">2 — Poor</option>
+                <option value="1">1 — Very poor</option>
               </select>
             </div>
 

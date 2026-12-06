@@ -169,7 +169,7 @@ export function AdminStatsDashboard({ stats }: { stats: AdminStats }) {
                         {review.media.title}
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {getName(review.user.name)} · {review.rating}/5 stars
+                        {getName(review.user.name)} · {review.rating}/10 stars
                       </p>
                       <p className="mt-2 line-clamp-2 text-sm leading-6">
                         {review.content}

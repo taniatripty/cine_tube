@@ -151,9 +151,11 @@ export async function updateReviewAction(
   }
   if (
     payload.rating !== undefined &&
-    (!Number.isInteger(payload.rating) || payload.rating < 1 || payload.rating > 5)
+    (!Number.isInteger(payload.rating) ||
+      payload.rating < 1 ||
+      payload.rating > 10)
   ) {
-    return { success: false, message: "Rating must be between 1 and 5." }
+    return { success: false, message: "Rating must be between 1 and 10." }
   }
   if (payload.content !== undefined && !payload.content.trim()) {
     return { success: false, message: "Review content cannot be empty." }
@@ -271,7 +273,7 @@ export async function createReviewAction(
     typeof payload.rating !== "number" ||
     !Number.isInteger(payload.rating) ||
     payload.rating < 1 ||
-    payload.rating > 5 ||
+    payload.rating > 10 ||
     typeof payload.content !== "string" ||
     (payload.isSpoiler !== undefined &&
       typeof payload.isSpoiler !== "boolean") ||

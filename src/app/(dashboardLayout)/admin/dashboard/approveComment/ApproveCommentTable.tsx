@@ -329,7 +329,7 @@ export function ApproveCommentTable({
                                   className="size-3 fill-amber-400 text-amber-400"
                                   aria-hidden="true"
                                 />
-                                {comment.review.rating}/5 review
+                                {comment.review.rating}/10 review
                               </p>
                             )}
                           </div>

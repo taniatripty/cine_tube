@@ -165,7 +165,7 @@ function ModerateReviewSheet({ review }: { review: AdminReview }) {
                   className="size-3.5 fill-amber-400 text-amber-400"
                   aria-hidden="true"
                 />
-                {review.rating}/5
+                {review.rating}/10
               </span>
               <StatusBadge status={review.status} />
             </div>
@@ -418,7 +418,7 @@ export function ApproveReviewTable({ reviews }: { reviews: AdminReview[] }) {
                               className="size-3.5 fill-amber-400 text-amber-400"
                               aria-hidden="true"
                             />
-                            {review.rating}/5
+                            {review.rating}/10
                           </span>
                           {review.isSpoiler && (
                             <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">

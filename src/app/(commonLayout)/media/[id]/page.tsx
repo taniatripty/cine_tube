@@ -571,7 +571,7 @@ async function MediaDetailsContent({
                 <h2 className="text-xl font-bold">Reviews & Discussions</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {media.averageRating > 0
-                    ? `${media.averageRating.toFixed(1)} out of 5 · `
+                    ? `${media.averageRating.toFixed(1)} out of 10 · `
                     : ""}
                   {media.reviewCount}{" "}
                   {media.reviewCount === 1 ? "review" : "reviews"}
@@ -651,7 +651,7 @@ async function MediaDetailsContent({
                               className="size-4 fill-yellow-400 text-yellow-400"
                               aria-hidden="true"
                             />
-                            <span>{review.rating}/5</span>
+                            <span>{review.rating}/10</span>
                           </div>
                           {review.isSpoiler && (
                             <span className="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
