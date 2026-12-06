@@ -5,7 +5,24 @@ import { redirect } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { getUserInfo } from "@/services/auth.services"
-import { getAllMedia } from "@/services/media.services"
+import {
+  getAllMedia,
+  type MediaListQuery,
+} from "@/services/media.services"
+import type { Pagination } from "@/types/api.types"
+import MediaSearchFilters from "./MediaSearchFilters"
+
+const parsePositiveInteger = (
+  value: string | string[] | undefined,
+  fallback: number,
+): number => {
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
+    return fallback
+  }
+
+  const parsed = Number(value)
+  return Number.isSafeInteger(parsed) ? parsed : fallback
+}
 
 type MediaGenre = {
   id: string
@@ -36,14 +53,48 @@ const formatRuntime = (runtime: number | null): string | null => {
   return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`
 }
 
-export default async function Media() {
-  
+type MediaProps = {
+  searchParams: Promise<{
+    [key: string]: string | string[] | undefined
+  }>
+}
 
+export default async function Media({ searchParams }: MediaProps) {
+  const params = await searchParams
+  const searchTerm =
+    typeof params.searchTerm === "string" ? params.searchTerm.trim() : ""
+  const page = parsePositiveInteger(params.page, 1)
+  const filters: Record<string, string> = {}
+  for (const key of [
+    "releaseYear",
+    "isPremium",
+    "averageRating",
+    "status",
+    "genres.name",
+  ]) {
+    const value = params[key]
+    if (typeof value === "string" && value.trim()) {
+      filters[key] = value.trim()
+    }
+  }
+
+  const query: MediaListQuery = {
+    ...(searchTerm ? { searchTerm } : {}),
+    ...filters,
+    ...(page > 1 ? { page: String(page) } : {}),
+  }
+  const initialValues = {
+    ...filters,
+    ...(searchTerm ? { searchTerm } : {}),
+  }
+  const hasActiveQuery = Object.keys(initialValues).length > 0 || page > 1
   let media: MediaItem[]
+  let pagination: Pagination | undefined
 
   try {
-    const response = await getAllMedia<MediaItem[]>()
+    const response = await getAllMedia<MediaItem[]>(query)
     media = response.data ?? []
+    pagination = response.meta
   } catch (error) {
     console.error("Failed to load media:", error)
 
@@ -71,9 +122,27 @@ export default async function Media() {
           </h2>
         </div>
 
+        <MediaSearchFilters
+          key={JSON.stringify(initialValues)}
+          initialValues={initialValues}
+        />
+
+        {hasActiveQuery && (
+          <Link
+            href="/"
+            className="mb-6 inline-block text-sm font-medium text-foreground underline"
+          >
+            Clear search and filters
+          </Link>
+        )}
+
         {media.length === 0 ? (
           <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
-            No titles are available right now.
+            {hasActiveQuery ? (
+              "No titles match the current search and filters."
+            ) : (
+              "No titles are available right now."
+            )}
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -184,7 +253,62 @@ export default async function Media() {
             })}
           </div>
         )}
+
+        {pagination && pagination.totalPages > 0 && (
+          <nav
+            aria-label="Media pagination"
+            className="mt-8 flex flex-wrap items-center justify-between gap-3"
+          >
+            <p className="text-sm text-muted-foreground">
+              Page {pagination.page} of {pagination.totalPages} (
+              {pagination.total} titles)
+            </p>
+            <div className="flex gap-2">
+              {pagination.page > 1 && (
+                <Button
+                  nativeButton={false}
+                  variant="outline"
+                  render={
+                    <Link
+                      href={buildPageHref(query, pagination.page - 1)}
+                      aria-label="Previous page"
+                    />
+                  }
+                >
+                  Previous
+                </Button>
+              )}
+              {pagination.page < pagination.totalPages && (
+                <Button
+                  nativeButton={false}
+                  variant="outline"
+                  render={
+                    <Link
+                      href={buildPageHref(query, pagination.page + 1)}
+                      aria-label="Next page"
+                    />
+                  }
+                >
+                  Next
+                </Button>
+              )}
+            </div>
+          </nav>
+        )}
       </div>
     </section>
   )
+}
+
+const buildPageHref = (query: MediaListQuery, page: number): string => {
+  const params = new URLSearchParams()
+
+  for (const [key, value] of Object.entries(query)) {
+    if (value) {
+      params.set(key, value)
+    }
+  }
+
+  params.set("page", String(page))
+  return `/?${params.toString()}`
 }

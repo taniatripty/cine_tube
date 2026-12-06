@@ -6,7 +6,13 @@ import FAQ from "../features/home/FAQ";
 import Media from "../features/home/media";
 import SubscriptionPlan from "../features/home/subscriptionPlan";
 
-export default function Home() {
+type HomeProps = {
+  searchParams: Promise<{
+    [key: string]: string | string[] | undefined
+  }>
+}
+
+export default function Home({ searchParams }: HomeProps) {
   return (
     <div>
       <Banner></Banner>
@@ -24,7 +30,7 @@ export default function Home() {
           </section>
         }
       >
-        <Media />
+        <Media searchParams={searchParams} />
       </Suspense>
       <AboutUs></AboutUs>
       <SubscriptionPlan></SubscriptionPlan>

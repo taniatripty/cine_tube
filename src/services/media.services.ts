@@ -136,10 +136,27 @@ export async function createMedia<TData = unknown>(
   })
 }
 
-export async function getAllMedia<TData = unknown>(): Promise<
-  ApiResponse<TData>
-> {
-  return httpClient.get<TData>("/media/all")
+export type MediaListQuery = {
+  searchTerm?: string
+  [key: string]: string | undefined
+}
+
+export async function getAllMedia<TData = unknown>(
+  query: MediaListQuery = {},
+): Promise<ApiResponse<TData>> {
+  const params: Record<string, string> = {}
+
+  for (const [key, value] of Object.entries(query)) {
+    const normalizedValue = value?.trim()
+    if (normalizedValue) {
+      params[key] = normalizedValue
+    }
+  }
+
+  return httpClient.get<TData>(
+    "/media/all",
+    Object.keys(params).length > 0 ? { params } : undefined,
+  )
 }
 
 export async function getMediaById<TData = unknown>(
