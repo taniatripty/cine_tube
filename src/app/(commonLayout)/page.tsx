@@ -5,6 +5,7 @@ import Banner from "../features/home/Banner";
 import FAQ from "../features/home/FAQ";
 import Media from "../features/home/media";
 import SubscriptionPlan from "../features/home/subscriptionPlan";
+import TopRatedMedia from "../features/home/topratedmedia";
 
 type HomeProps = {
   searchParams: Promise<{
@@ -16,6 +17,20 @@ export default function Home({ searchParams }: HomeProps) {
   return (
     <div>
       <Banner></Banner>
+      <Suspense
+        fallback={
+          <section className="px-4 py-10 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl">
+              <h2 className="text-2xl font-bold tracking-tight">Top rated</h2>
+              <p className="mt-4 text-sm text-muted-foreground">
+                Loading top-rated titles...
+              </p>
+            </div>
+          </section>
+        }
+      >
+        <TopRatedMedia />
+      </Suspense>
       <Suspense
         fallback={
           <section className="px-4 py-12 sm:px-6 lg:px-8">
