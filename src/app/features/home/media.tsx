@@ -95,6 +95,12 @@ export default async function Media({
     ...(searchTerm ? { searchTerm } : {}),
   }
   const hasActiveQuery = Object.keys(initialValues).length > 0 || page > 1
+  const mediaKind =
+    mediaType === "MOVIE"
+      ? "Movies"
+      : mediaType === "SERIES"
+        ? "TV shows"
+        : "Media"
   let media: MediaItem[]
   let pagination: Pagination | undefined
 
@@ -112,9 +118,7 @@ export default async function Media({
         <div className="mx-auto max-w-7xl">
           <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
           <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-            {mediaType === "MOVIE"
-              ? "Movies could not be loaded. Please try again later."
-              : "Media could not be loaded. Please try again later."}
+            {mediaKind} could not be loaded. Please try again later.
           </p>
         </div>
       </section>
