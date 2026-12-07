@@ -1,10 +1,6 @@
 import { Clock3, Film, Star } from "lucide-react"
 import Link from "next/link"
-import { cookies } from "next/headers"
-import { redirect } from "next/navigation"
-
 import { Button } from "@/components/ui/button"
-import { getUserInfo } from "@/services/auth.services"
 import {
   getAllMedia,
   type MediaListQuery,
@@ -57,9 +53,19 @@ type MediaProps = {
   searchParams: Promise<{
     [key: string]: string | string[] | undefined
   }>
+  mediaType?: "MOVIE" | "SERIES"
+  basePath?: string
+  title?: string
+  eyebrow?: string
 }
 
-export default async function Media({ searchParams }: MediaProps) {
+export default async function Media({
+  searchParams,
+  mediaType,
+  basePath = "/",
+  title = "Explore titles",
+  eyebrow = "Your next favorite",
+}: MediaProps) {
   const params = await searchParams
   const searchTerm =
     typeof params.searchTerm === "string" ? params.searchTerm.trim() : ""
@@ -79,6 +85,7 @@ export default async function Media({ searchParams }: MediaProps) {
   }
 
   const query: MediaListQuery = {
+    ...(mediaType ? { type: mediaType } : {}),
     ...(searchTerm ? { searchTerm } : {}),
     ...filters,
     ...(page > 1 ? { page: String(page) } : {}),
@@ -93,7 +100,9 @@ export default async function Media({ searchParams }: MediaProps) {
 
   try {
     const response = await getAllMedia<MediaItem[]>(query)
-    media = response.data ?? []
+    media = (response.data ?? []).filter(
+      (item) => !mediaType || item.type === mediaType,
+    )
     pagination = response.meta
   } catch (error) {
     console.error("Failed to load media:", error)
@@ -101,9 +110,11 @@ export default async function Media({ searchParams }: MediaProps) {
     return (
       <section className="px-4 py-12 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <h2 className="text-2xl font-bold tracking-tight">Explore titles</h2>
+          <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
           <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-            Media could not be loaded. Please try again later.
+            {mediaType === "MOVIE"
+              ? "Movies could not be loaded. Please try again later."
+              : "Media could not be loaded. Please try again later."}
           </p>
         </div>
       </section>
@@ -115,21 +126,29 @@ export default async function Media({ searchParams }: MediaProps) {
       <div className="mx-auto max-w-7xl">
         <div className="mb-6">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-600">
-            Your next favorite
+            {eyebrow}
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-            Explore titles
+            {title}
           </h2>
         </div>
 
         <MediaSearchFilters
           key={JSON.stringify(initialValues)}
           initialValues={initialValues}
+          basePath={basePath}
+          mediaLabel={
+            mediaType === "MOVIE"
+              ? "movies"
+              : mediaType === "SERIES"
+                ? "series"
+                : "all media"
+          }
         />
 
         {hasActiveQuery && (
           <Link
-            href="/"
+            href={basePath}
             className="mb-6 inline-block text-sm font-medium text-foreground underline"
           >
             Clear search and filters
@@ -270,7 +289,7 @@ export default async function Media({ searchParams }: MediaProps) {
                   variant="outline"
                   render={
                     <Link
-                      href={buildPageHref(query, pagination.page - 1)}
+                      href={buildPageHref(basePath, query, pagination.page - 1)}
                       aria-label="Previous page"
                     />
                   }
@@ -284,7 +303,7 @@ export default async function Media({ searchParams }: MediaProps) {
                   variant="outline"
                   render={
                     <Link
-                      href={buildPageHref(query, pagination.page + 1)}
+                      href={buildPageHref(basePath, query, pagination.page + 1)}
                       aria-label="Next page"
                     />
                   }
@@ -300,15 +319,19 @@ export default async function Media({ searchParams }: MediaProps) {
   )
 }
 
-const buildPageHref = (query: MediaListQuery, page: number): string => {
+const buildPageHref = (
+  basePath: string,
+  query: MediaListQuery,
+  page: number,
+): string => {
   const params = new URLSearchParams()
 
   for (const [key, value] of Object.entries(query)) {
-    if (value) {
+    if (value && key !== "type") {
       params.set(key, value)
     }
   }
 
   params.set("page", String(page))
-  return `/?${params.toString()}`
+  return `${basePath}?${params.toString()}`
 }

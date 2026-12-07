@@ -23,9 +23,11 @@ export default function Home({ searchParams }: HomeProps) {
         fallback={
           <section className="px-4 py-10 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-7xl">
-              <h2 className="text-2xl font-bold tracking-tight">Top rated</h2>
+              <h2 className="text-2xl font-bold tracking-tight">
+                Top rated this week
+              </h2>
               <p className="mt-4 text-sm text-muted-foreground">
-                Loading top-rated titles...
+                Loading top-rated titles this week...
               </p>
             </div>
           </section>

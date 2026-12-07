@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button"
 
 type MediaSearchFiltersProps = {
   initialValues: Record<string, string>
+  basePath?: string
+  mediaLabel?: string
 }
 
 const inputClassName =
@@ -15,6 +17,8 @@ const inputClassName =
 
 export default function MediaSearchFilters({
   initialValues,
+  basePath = "/",
+  mediaLabel = "all media",
 }: MediaSearchFiltersProps) {
   const router = useRouter()
 
@@ -31,7 +35,7 @@ export default function MediaSearchFilters({
     })
 
     const queryString = query.toString()
-    router.push(queryString ? `/?${queryString}` : "/")
+    router.push(queryString ? `${basePath}?${queryString}` : basePath)
   }
 
   return (
@@ -47,8 +51,12 @@ export default function MediaSearchFilters({
             type="search"
             name="searchTerm"
             defaultValue={initialValues.searchTerm ?? ""}
-            placeholder="Search movies, shows, genres, people..."
-            aria-label="Search all media"
+            placeholder={
+              mediaLabel === "all media"
+                ? "Search movies, shows, genres, people..."
+                : `Search ${mediaLabel}, genres, people...`
+            }
+            aria-label={`Search ${mediaLabel}`}
             className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>

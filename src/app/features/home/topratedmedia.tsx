@@ -10,32 +10,101 @@ type TopRatedMediaItem = {
   releaseYear: number | null
   type: string
   averageRating: number
-  ratingCount: number
+  createdAt: string
+  reviews?: {
+    createdAt?: string | null
+  }[]
 }
 
 const MINIMUM_RATING = 8
 const DISPLAY_LIMIT = 6
+const FETCH_LIMIT = "100"
+const PAGE_BATCH_SIZE = 5
+
+const ONE_WEEK_IN_MILLISECONDS = 7 * 24 * 60 * 60 * 1000
+
+const getAllMediaPages = async (): Promise<TopRatedMediaItem[]> => {
+  const query = { limit: FETCH_LIMIT, sort: "highest-rated" }
+  const firstPage = await getAllMedia<TopRatedMediaItem[]>({
+    ...query,
+    page: "1",
+  })
+  const totalPages = firstPage.meta?.totalPages ?? 1
+  const media = [...(firstPage.data ?? [])]
+
+  for (let startPage = 2; startPage <= totalPages; startPage += PAGE_BATCH_SIZE) {
+    const pageNumbers = Array.from(
+      { length: Math.min(PAGE_BATCH_SIZE, totalPages - startPage + 1) },
+      (_, index) => startPage + index,
+    )
+    const pages = await Promise.all(
+      pageNumbers.map((page) =>
+        getAllMedia<TopRatedMediaItem[]>({
+          ...query,
+          page: String(page),
+        }),
+      ),
+    )
+    media.push(...pages.flatMap((page) => page.data ?? []))
+  }
+
+  return media
+}
 
 export default async function TopRatedMedia() {
-  let media: TopRatedMediaItem[]
+  let media: (TopRatedMediaItem & {
+    weeklyRatingCount: number
+  })[]
 
   try {
-    const response = await getAllMedia<TopRatedMediaItem[]>({
-      sort: "highest-rated",
-      limit: "100",
-    })
-    media = (response.data ?? [])
-      .filter((item) => item.averageRating >= MINIMUM_RATING)
+    const allMedia = await getAllMediaPages()
+    const now = new Date()
+    const oneWeekAgo = now.getTime() - ONE_WEEK_IN_MILLISECONDS
+
+    media = allMedia
+      .flatMap((item) => {
+        const mediaCreatedAt = new Date(item.createdAt).getTime()
+        if (
+          !Number.isFinite(mediaCreatedAt) ||
+          mediaCreatedAt < oneWeekAgo ||
+          mediaCreatedAt > now.getTime() ||
+          item.averageRating <= MINIMUM_RATING
+        ) {
+          return []
+        }
+
+        const weeklyReviews = (item.reviews ?? []).filter((review) => {
+          if (!review.createdAt) return false
+
+          const createdAt = new Date(review.createdAt).getTime()
+          return (
+            Number.isFinite(createdAt) &&
+            createdAt >= oneWeekAgo &&
+            createdAt <= now.getTime()
+          )
+        })
+
+        if (weeklyReviews.length === 0) return []
+
+        return [{ ...item, weeklyRatingCount: weeklyReviews.length }]
+      })
+      .sort(
+        (first, second) =>
+          second.averageRating - first.averageRating ||
+          second.weeklyRatingCount - first.weeklyRatingCount,
+      )
       .slice(0, DISPLAY_LIMIT)
   } catch (error) {
-    console.error("Failed to load top-rated media:", error)
+    console.error("Failed to load top-rated media this week:", error)
 
     return (
       <section className="px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <h2 className="text-2xl font-bold tracking-tight">Top rated</h2>
+          <h2 className="text-2xl font-bold tracking-tight">
+            Top rated in the last 7 days
+          </h2>
           <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-            Top-rated titles could not be loaded. Please try again later.
+            Top-rated titles from the last 7 days could not be loaded. Please try again later.
           </p>
         </div>
       </section>
@@ -47,16 +116,16 @@ export default async function TopRatedMedia() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-6">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-600">
-            Rated 8 and above
+            Added and reviewed in the last 7 days · rated above 8
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-            Top rated
+            Top rated in the last 7 days
           </h2>
         </div>
 
         {media.length === 0 ? (
           <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
-            No titles have a rating of 8 or higher yet.
+            No titles rated above 8 were added and reviewed in the last 7 days.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -105,8 +174,10 @@ export default async function TopRatedMedia() {
                       {[item.type, item.releaseYear].filter(Boolean).join(" · ")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {item.ratingCount}{" "}
-                      {item.ratingCount === 1 ? "rating" : "ratings"}
+                      {item.weeklyRatingCount}{" "}
+                      {item.weeklyRatingCount === 1
+                        ? "review in the last 7 days"
+                        : "reviews in the last 7 days"}
                     </p>
                   </div>
                 </Link>
