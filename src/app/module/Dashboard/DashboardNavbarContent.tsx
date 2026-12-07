@@ -43,12 +43,16 @@ export function DashboardNavbarSkeleton() {
     <header className="sticky top-0 z-30 flex h-16 w-full shrink-0 items-center border-b bg-background/95 px-4 md:px-6">
       <div className="flex w-full items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            className="flex items-center gap-2 transition-opacity hover:opacity-90"
+            aria-label="CineTube home"
+          >
             <Clapperboard className="size-6 text-red-600" />
             <span className="text-lg font-bold">
               Cine<span className="text-red-600">Tube</span>
             </span>
-          </div>
+          </Link>
           <Skeleton className="hidden sm:block h-5 w-24 rounded-full" />
         </div>
 
@@ -171,9 +175,9 @@ export default function DashboardNavbarContent({
           </Button>
 
           <Link
-            href={isAdmin ? "/admin/dashboard" : "/user/dashboard"}
+            href="/"
             className="flex items-center gap-2 font-semibold tracking-tight transition-opacity hover:opacity-90"
-            aria-label="CineTube dashboard home"
+            aria-label="CineTube home"
           >
             <Clapperboard className="size-6 text-red-600" aria-hidden="true" />
             <span className="text-lg font-bold">

@@ -41,16 +41,11 @@ export default async function DashboardSidebar() {
   }
 
   const navItems = getNavSectionsByRole(userInfo.role)
-  const dashboardHome =
-    userInfo.role?.toUpperCase() === "ADMIN"
-      ? "/admin/dashboard"
-      : "/user/dashboard"
 
   return (
     <DashboardSidebarContent
       userInfo={userInfo}
       navItems={navItems}
-      dashboardHome={dashboardHome}
     />
   )
 }

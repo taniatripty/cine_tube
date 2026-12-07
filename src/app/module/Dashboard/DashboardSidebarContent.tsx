@@ -14,13 +14,11 @@ import { getIconComponent } from "@/lib/iconMapper";
 interface DashboardSidebarContentProps {
   userInfo: userInfo;
   navItems: NavSection[];
-  dashboardHome: string;
 }
 
 export default function DashboardSidebarContent({
   userInfo,
   navItems,
-  dashboardHome,
 }: DashboardSidebarContentProps) {
   const pathname = usePathname();
 
@@ -29,9 +27,9 @@ export default function DashboardSidebarContent({
       {/* Logo / Brand */}
       <div className="flex h-16 items-center border-b px-6">
         <Link
-          href={dashboardHome}
+          href="/"
           className="flex items-center gap-2 font-semibold tracking-tight transition-opacity hover:opacity-90"
-          aria-label="CineTube dashboard home"
+          aria-label="CineTube home"
         >
           <Clapperboard className="size-6 text-red-600" aria-hidden="true" />
           <span className="text-xl font-bold">
