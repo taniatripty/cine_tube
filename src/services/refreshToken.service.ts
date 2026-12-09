@@ -1,3 +1,5 @@
+import { getRawSessionToken } from "@/lib/sessionTokenUtils"
+
 export interface RefreshedAuthTokens {
   accessToken: string
   refreshToken?: string
@@ -11,10 +13,11 @@ if (!BASE_API_URL) {
 }
 
 export async function requestRefreshedTokens(
-  refreshToken: string
+  refreshToken: string,
+  sessionToken: string
 ): Promise<RefreshedAuthTokens> {
-  if (!refreshToken) {
-    throw new Error("A refresh token is required")
+  if (!refreshToken || !sessionToken) {
+    throw new Error("Refresh and session tokens are required")
   }
 
   const response = await fetch(`${BASE_API_URL}/auth/refresh-token`, {
@@ -22,7 +25,10 @@ export async function requestRefreshedTokens(
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      Cookie: `refreshToken=${refreshToken}`,
+      Cookie: [
+        `refreshToken=${refreshToken}`,
+        `better-auth.session_token=${getRawSessionToken(sessionToken)}`,
+      ].join("; "),
     },
   })
 
@@ -42,6 +48,8 @@ export async function requestRefreshedTokens(
     root.data && typeof root.data === "object"
       ? (root.data as Record<string, unknown>)
       : root
+  const refreshedSessionToken =
+    typeof data.sessionToken === "string" ? data.sessionToken : data.token
 
   if (typeof data.accessToken !== "string" || !data.accessToken) {
     throw new Error("Token refresh response did not include an access token")
@@ -52,6 +60,8 @@ export async function requestRefreshedTokens(
     ...(typeof data.refreshToken === "string"
       ? { refreshToken: data.refreshToken }
       : {}),
-    ...(typeof data.token === "string" ? { sessionToken: data.token } : {}),
+    ...(typeof refreshedSessionToken === "string"
+      ? { sessionToken: refreshedSessionToken }
+      : {}),
   }
 }

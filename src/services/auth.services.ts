@@ -4,9 +4,10 @@ import { cookies } from "next/headers"
 import jwt from "jsonwebtoken"
 
 import { getRawSessionToken } from "@/lib/sessionTokenUtils"
-import type { ApiResponse } from "@/types/api.types"
 
 const BASE_API_URL = process.env.NEXT_PUBLIC_API_BASE_URL
+const ONE_DAY_IN_SECONDS = 24 * 60 * 60
+const SEVEN_DAYS_IN_SECONDS = 7 * ONE_DAY_IN_SECONDS
 
 if (!BASE_API_URL) {
   throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined")
@@ -15,6 +16,7 @@ if (!BASE_API_URL) {
 type RefreshedTokens = {
   accessToken?: string
   refreshToken?: string
+  sessionToken?: string
   token?: string
 }
 
@@ -45,14 +47,22 @@ async function setTokenInCookies(
 }
 
 export async function getNewTokensWithRefreshToken(
-  refreshToken: string
+  refreshToken: string,
+  sessionToken: string
 ): Promise<boolean> {
+  if (!refreshToken || !sessionToken) {
+    return false
+  }
+
   try {
     const response = await fetch(`${BASE_API_URL}/auth/refresh-token`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Cookie: `refreshToken=${refreshToken}`,
+        Cookie: [
+          `refreshToken=${refreshToken}`,
+          `better-auth.session_token=${getRawSessionToken(sessionToken)}`,
+        ].join("; "),
       },
     })
 
@@ -60,28 +70,39 @@ export async function getNewTokensWithRefreshToken(
       return false
     }
 
-    const { data } = (await response.json()) as ApiResponse<RefreshedTokens>
+    const payload: unknown = await response.json()
+    if (!isRecord(payload) || !isRecord(payload.data)) {
+      throw new Error("Token refresh returned an invalid response")
+    }
+
+    const data = payload.data as RefreshedTokens
     const {
       accessToken,
       refreshToken: newRefreshToken,
-      token,
+      sessionToken: newSessionToken,
+      token: legacySessionToken,
     } = data ?? {}
+    const refreshedSessionToken = newSessionToken ?? legacySessionToken
 
-    if (accessToken) {
-      await setTokenInCookies("accessToken", accessToken)
+    if (
+      typeof accessToken !== "string" ||
+      typeof newRefreshToken !== "string" ||
+      typeof refreshedSessionToken !== "string"
+    ) {
+      throw new Error("Token refresh response is missing refreshed tokens")
     }
 
-    if (newRefreshToken) {
-      await setTokenInCookies("refreshToken", newRefreshToken)
-    }
-
-    if (token) {
-      await setTokenInCookies(
-        "better-auth.session_token",
-        token,
-        24 * 60 * 60
-      )
-    }
+    await setTokenInCookies("accessToken", accessToken, ONE_DAY_IN_SECONDS)
+    await setTokenInCookies(
+      "refreshToken",
+      newRefreshToken,
+      SEVEN_DAYS_IN_SECONDS
+    )
+    await setTokenInCookies(
+      "better-auth.session_token",
+      refreshedSessionToken,
+      ONE_DAY_IN_SECONDS
+    )
 
     return true
   } catch (error) {

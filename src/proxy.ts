@@ -12,38 +12,46 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
   const rawAccessToken = request.cookies.get("accessToken")?.value
   const refreshToken = request.cookies.get("refreshToken")?.value
+  const sessionToken = request.cookies.get("better-auth.session_token")?.value
   const requestHeaders = new Headers(request.headers)
   let refreshedTokens: RefreshedAuthTokens | null = null
 
   if (refreshToken && (!rawAccessToken || isTokenExpiringSoon(rawAccessToken))) {
-    try {
-      refreshedTokens = await requestRefreshedTokens(refreshToken)
+    if (!sessionToken) {
+      console.error("Cannot refresh the access token without a session token")
+    } else {
+      try {
+        refreshedTokens = await requestRefreshedTokens(
+          refreshToken,
+          sessionToken
+        )
 
-      const requestCookies = new Map<string, string>()
-      for (const { name, value } of request.cookies.getAll()) {
-        requestCookies.set(name, value)
-      }
+        const requestCookies = new Map<string, string>()
+        for (const { name, value } of request.cookies.getAll()) {
+          requestCookies.set(name, value)
+        }
 
-      requestCookies.set("accessToken", refreshedTokens.accessToken)
-      requestCookies.set(
-        "refreshToken",
-        refreshedTokens.refreshToken ?? refreshToken
-      )
-      if (refreshedTokens.sessionToken) {
+        requestCookies.set("accessToken", refreshedTokens.accessToken)
         requestCookies.set(
-          "better-auth.session_token",
-          refreshedTokens.sessionToken
+          "refreshToken",
+          refreshedTokens.refreshToken ?? refreshToken
         )
-      }
+        if (refreshedTokens.sessionToken) {
+          requestCookies.set(
+            "better-auth.session_token",
+            refreshedTokens.sessionToken
+          )
+        }
 
-      requestHeaders.set(
-        "cookie",
-        Array.from(requestCookies, ([name, value]) => `${name}=${value}`).join(
-          "; "
+        requestHeaders.set(
+          "cookie",
+          Array.from(requestCookies, ([name, value]) => `${name}=${value}`).join(
+            "; "
+          )
         )
-      )
-    } catch (error) {
-      console.error("Error refreshing token in proxy:", error)
+      } catch (error) {
+        console.error("Error refreshing token in proxy:", error)
+      }
     }
   }
 
@@ -111,6 +119,7 @@ export async function proxy(request: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict" as const,
       path: "/",
+      maxAge: 24 * 60 * 60,
     }
 
     response.cookies.set(
@@ -123,7 +132,7 @@ export async function proxy(request: NextRequest) {
       response.cookies.set(
         "refreshToken",
         refreshedTokens.refreshToken,
-        cookieOptions
+        { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 }
       )
     }
 

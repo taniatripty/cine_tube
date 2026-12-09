@@ -15,7 +15,8 @@ if (!API_BASE_URL) {
 
 async function tryRefreshToken(
   accessToken: string,
-  refreshToken: string
+  refreshToken: string,
+  sessionToken?: string
 ): Promise<void> {
   await connection()
 
@@ -29,7 +30,10 @@ async function tryRefreshToken(
   }
 
   try {
-    const refreshed = await getNewTokensWithRefreshToken(refreshToken)
+    const refreshed = await getNewTokensWithRefreshToken(
+      refreshToken,
+      sessionToken ?? ""
+    )
     if (!refreshed) {
       console.error("Failed to refresh the access token")
     }
@@ -42,9 +46,10 @@ const createAxiosInstance = async (): Promise<AxiosInstance> => {
   const initialCookieStore = await cookies()
   const accessToken = initialCookieStore.get("accessToken")?.value
   const refreshToken = initialCookieStore.get("refreshToken")?.value
+  const sessionToken = initialCookieStore.get("better-auth.session_token")?.value
 
   if (accessToken && refreshToken) {
-    await tryRefreshToken(accessToken, refreshToken)
+    await tryRefreshToken(accessToken, refreshToken, sessionToken)
   }
 
   const cookieStore = await cookies()
