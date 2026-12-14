@@ -2,21 +2,20 @@
 
 import { useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
-import { Check, Loader2, RotateCcw, X } from "lucide-react"
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Loader2,
+  RotateCcw,
+  ShieldCheck,
+  X,
+} from "lucide-react"
 import { toast } from "sonner"
+import { Dialog } from "@base-ui/react/dialog"
 
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
 import {
   Table,
   TableBody,
@@ -65,16 +64,15 @@ function formatDate(value: string): string {
       })
 }
 
-function RejectRefundSheet({ request }: { request: RefundRequestRecord }) {
+function RejectRefundDialog({ request }: { request: RefundRequestRecord }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [isPending, setIsPending] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setErrorMessage(null)
     setIsPending(true)
+    const loadingId = toast.loading("Rejecting refund request...")
 
     try {
       const formData = new FormData(event.currentTarget)
@@ -84,30 +82,31 @@ function RejectRefundSheet({ request }: { request: RefundRequestRecord }) {
       )
 
       if (!result.success) {
-        setErrorMessage(result.message)
+        toast.dismiss(loadingId)
+        toast.error("Could not reject refund request", {
+          description: result.message,
+        })
         return
       }
 
+      toast.dismiss(loadingId)
       toast.success("Refund request rejected")
       setOpen(false)
       router.refresh()
     } catch (error) {
       console.error("Could not reject refund request:", error)
-      setErrorMessage("Could not reject this request. Please try again.")
+      toast.dismiss(loadingId)
+      toast.error("Could not reject refund request", {
+        description: "Please try again.",
+      })
     } finally {
       setIsPending(false)
     }
   }
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={(nextOpen) => {
-        setOpen(nextOpen)
-        if (nextOpen) setErrorMessage(null)
-      }}
-    >
-      <SheetTrigger
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger
         render={
           <Button type="button" size="sm" variant="outline">
             <X aria-hidden="true" />
@@ -115,73 +114,136 @@ function RejectRefundSheet({ request }: { request: RefundRequestRecord }) {
           </Button>
         }
       />
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
-        <SheetHeader>
-          <SheetTitle>Reject refund request</SheetTitle>
-          <SheetDescription>
-            Add a note explaining why this refund request is being rejected.
-          </SheetDescription>
-        </SheetHeader>
-
-        <form className="flex flex-col gap-5 px-4 py-2" onSubmit={handleSubmit}>
-          <div className="space-y-1.5">
-            <Label htmlFor={`refund-admin-note-${request.id}`}>Admin note</Label>
-            <Textarea
-              id={`refund-admin-note-${request.id}`}
-              name="adminNote"
-              minLength={1}
-              maxLength={1000}
-              required
-              disabled={isPending}
-              placeholder="Explain the decision to the customer."
-              className="min-h-32"
-            />
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-3xl border bg-card text-card-foreground shadow-2xl outline-none transition-all data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+          <div className="border-b border-destructive/15 bg-gradient-to-br from-destructive/10 via-background to-background p-6 sm:p-7">
+            <div className="flex items-start gap-4">
+              <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-destructive/10 text-destructive">
+                <AlertTriangle className="size-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                <Dialog.Title className="text-xl font-semibold tracking-tight">
+                  Reject refund request?
+                </Dialog.Title>
+                <Dialog.Description className="text-sm leading-6 text-muted-foreground">
+                  This will mark the request as rejected. Add a clear note for
+                  the customer before confirming.
+                </Dialog.Description>
+              </div>
+              <Dialog.Close
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close rejection dialog"
+                    disabled={isPending}
+                  />
+                }
+              >
+                <X aria-hidden="true" />
+              </Dialog.Close>
+            </div>
           </div>
 
-          {errorMessage && (
-            <p
-              className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-              role="alert"
-            >
-              {errorMessage}
-            </p>
-          )}
-
-          <Button
-            type="submit"
-            variant="destructive"
-            className="w-full"
-            disabled={isPending}
+          <form
+            className="flex flex-col gap-5 p-6 sm:p-7"
+            onSubmit={handleSubmit}
           >
-            {isPending ? (
-              <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                Rejecting...
-              </>
-            ) : (
-              "Confirm rejection"
-            )}
-          </Button>
-        </form>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-muted/30 px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">
+                  {request.user.name}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {request.user.email}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground">Refund amount</p>
+                <p className="font-semibold">
+                  {request.payment.currency} {request.payment.amount}
+                </p>
+              </div>
+            </div>
 
-        <SheetFooter>
-          <SheetClose render={<Button variant="outline" className="w-full" />}>
-            Cancel
-          </SheetClose>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+            <div className="rounded-xl border border-border/70 bg-muted/20 p-3.5">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Customer&apos;s reason
+              </p>
+              <p className="whitespace-pre-line text-sm leading-6">
+                {request.reason}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label
+                htmlFor={`refund-admin-note-${request.id}`}
+                className="text-sm font-semibold"
+              >
+                Note to customer
+              </Label>
+              <Textarea
+                id={`refund-admin-note-${request.id}`}
+                name="adminNote"
+                minLength={1}
+                maxLength={1000}
+                required
+                disabled={isPending}
+                placeholder="Explain why this request is being rejected."
+                className="min-h-28 resize-y rounded-xl bg-background"
+              />
+            </div>
+
+            <div className="flex flex-col-reverse justify-end gap-2 border-t pt-4 sm:flex-row">
+              <Dialog.Close
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isPending}
+                  />
+                }
+              >
+                Keep request open
+              </Dialog.Close>
+              <Button
+                type="submit"
+                variant="destructive"
+                disabled={isPending}
+              >
+                {isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    Rejecting...
+                  </>
+                ) : (
+                  <>
+                    <X aria-hidden="true" />
+                    Confirm rejection
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
 
 function RefundRequestActions({ request }: { request: RefundRequestRecord }) {
   const router = useRouter()
+  const [open, setOpen] = useState(false)
   const [isPending, setIsPending] = useState(false)
 
   const approve = async () => {
     setIsPending(true)
+    const loadingId = toast.loading("Processing refund...")
     try {
       const result = await approveRefundRequestAction(request.id)
+      toast.dismiss(loadingId)
       if (!result.success) {
         toast.error("Could not approve refund", {
           description: result.message,
@@ -190,9 +252,11 @@ function RefundRequestActions({ request }: { request: RefundRequestRecord }) {
       }
 
       toast.success("Refund approved", { description: result.message })
+      setOpen(false)
       router.refresh()
     } catch (error) {
       console.error("Could not approve refund request:", error)
+      toast.dismiss(loadingId)
       toast.error("Could not approve refund", {
         description: "Please try again.",
       })
@@ -201,41 +265,131 @@ function RefundRequestActions({ request }: { request: RefundRequestRecord }) {
     }
   }
 
-  const confirmApproval = () => {
-    toast("Approve and process this refund?", {
-      description: `${request.payment.currency} ${request.payment.amount} will be refunded through Stripe.`,
-      duration: 10000,
-      action: {
-        label: "Approve refund",
-        onClick: () => void approve(),
-      },
-      cancel: {
-        label: "Cancel",
-        onClick: () => {},
-      },
-    })
-  }
-
   if (request.status !== "PENDING") {
     return <span className="text-xs text-muted-foreground">No action needed</span>
   }
 
   return (
     <div className="flex flex-wrap justify-end gap-2">
-      <Button
-        type="button"
-        size="sm"
-        disabled={isPending}
-        onClick={confirmApproval}
-      >
-        {isPending ? (
-          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-        ) : (
-          <Check aria-hidden="true" />
-        )}
-        Approve
-      </Button>
-      <RejectRefundSheet request={request} />
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Trigger
+          render={
+            <Button type="button" size="sm" disabled={isPending}>
+              <Check aria-hidden="true" />
+              Approve
+            </Button>
+          }
+        />
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
+          <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-3xl border bg-card text-card-foreground shadow-2xl outline-none transition-all data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+            <div className="border-b border-emerald-500/15 bg-gradient-to-br from-emerald-500/10 via-background to-background p-6 sm:p-7">
+              <div className="flex items-start gap-4">
+                <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 className="size-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <Dialog.Title className="text-xl font-semibold tracking-tight">
+                    Approve refund?
+                  </Dialog.Title>
+                  <Dialog.Description className="text-sm leading-6 text-muted-foreground">
+                    Confirm the details before sending this refund to the
+                    customer&apos;s original payment method.
+                  </Dialog.Description>
+                </div>
+                <Dialog.Close
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Close approval dialog"
+                      disabled={isPending}
+                    />
+                  }
+                >
+                  <X aria-hidden="true" />
+                </Dialog.Close>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-5 p-6 sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-muted/30 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">
+                    {request.user.name}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {request.user.email}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">Refund amount</p>
+                  <p className="text-lg font-bold tracking-tight">
+                    {request.payment.currency} {request.payment.amount}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-3.5">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Customer&apos;s reason
+                </p>
+                <p className="whitespace-pre-line text-sm leading-6">
+                  {request.reason}
+                </p>
+              </div>
+
+              <div className="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5">
+                <ShieldCheck
+                  className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
+                <p className="text-xs leading-5 text-muted-foreground">
+                  Approval starts refund processing through Stripe. This
+                  action cannot be undone.
+                </p>
+              </div>
+
+              <div className="flex flex-col-reverse justify-end gap-2 border-t pt-4 sm:flex-row">
+                <Dialog.Close
+                  render={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={isPending}
+                    />
+                  }
+                >
+                  Cancel
+                </Dialog.Close>
+                <Button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => void approve()}
+                  className="bg-emerald-600 text-white hover:bg-emerald-500"
+                >
+                  {isPending ? (
+                    <>
+                      <Loader2
+                        className="size-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      <Check aria-hidden="true" />
+                      Confirm approval
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <RejectRefundDialog request={request} />
     </div>
   )
 }
