@@ -4,6 +4,7 @@ import axios from "axios"
 
 import { httpClient } from "@/lib/axios/httpClient"
 import type { ApiErrorResponse } from "@/types/api.types"
+import type { RefundRequestRecord } from "@/services/payment.services"
 
 export type MediaCheckoutAccessType =
   | "PURCHASE"
@@ -14,6 +15,20 @@ export type MediaCheckoutActionResult = {
   success: boolean
   message: string
   url?: string
+}
+
+export type RefundRequestActionResult = Pick<
+  ApiErrorResponse,
+  "success" | "message"
+>
+
+const getApiErrorMessage = (error: unknown, fallback: string): string => {
+  if (axios.isAxiosError<ApiErrorResponse>(error)) {
+    return error.response?.data?.message ?? `${fallback}: ${error.message}`
+  }
+
+  console.error(fallback, error)
+  return `${fallback}. Please try again.`
 }
 
 const getStripeCheckoutUrl = (data: unknown): string | undefined => {
@@ -89,6 +104,106 @@ export async function createMediaCheckout(
     return {
       success: false,
       message: "Could not create checkout. Please try again.",
+    }
+  }
+}
+
+export async function createRefundRequestAction(
+  paymentId: string,
+  reason: string,
+): Promise<RefundRequestActionResult> {
+  if (typeof paymentId !== "string" || typeof reason !== "string") {
+    return {
+      success: false,
+      message: "A valid payment ID and reason are required.",
+    }
+  }
+
+  const normalizedPaymentId = paymentId.trim()
+  const normalizedReason = reason.trim()
+  if (!normalizedPaymentId) {
+    return { success: false, message: "A payment ID is required." }
+  }
+  if (normalizedReason.length < 5 || normalizedReason.length > 1000) {
+    return {
+      success: false,
+      message: "Your reason must be between 5 and 1000 characters.",
+    }
+  }
+
+  try {
+    const response = await httpClient.post<RefundRequestRecord>(
+      "/payments/refund-requests",
+      { paymentId: normalizedPaymentId, reason: normalizedReason },
+    )
+    return { success: response.success, message: response.message }
+  } catch (error) {
+    return {
+      success: false,
+      message: getApiErrorMessage(error, "Refund request failed"),
+    }
+  }
+}
+
+export async function approveRefundRequestAction(
+  requestId: string,
+): Promise<RefundRequestActionResult> {
+  if (typeof requestId !== "string") {
+    return { success: false, message: "A valid refund request ID is required." }
+  }
+
+  const normalizedRequestId = requestId.trim()
+  if (!normalizedRequestId) {
+    return { success: false, message: "A refund request ID is required." }
+  }
+
+  try {
+    const response = await httpClient.post<unknown>(
+      `/payments/refund-requests/${encodeURIComponent(normalizedRequestId)}/approve`,
+      {},
+    )
+    return { success: response.success, message: response.message }
+  } catch (error) {
+    return {
+      success: false,
+      message: getApiErrorMessage(error, "Refund approval failed"),
+    }
+  }
+}
+
+export async function rejectRefundRequestAction(
+  requestId: string,
+  adminNote: string,
+): Promise<RefundRequestActionResult> {
+  if (typeof requestId !== "string" || typeof adminNote !== "string") {
+    return {
+      success: false,
+      message: "A valid refund request ID and admin note are required.",
+    }
+  }
+
+  const normalizedRequestId = requestId.trim()
+  const normalizedAdminNote = adminNote.trim()
+  if (!normalizedRequestId) {
+    return { success: false, message: "A refund request ID is required." }
+  }
+  if (normalizedAdminNote.length < 1 || normalizedAdminNote.length > 1000) {
+    return {
+      success: false,
+      message: "The admin note must be between 1 and 1000 characters.",
+    }
+  }
+
+  try {
+    const response = await httpClient.post<unknown>(
+      `/payments/refund-requests/${encodeURIComponent(normalizedRequestId)}/reject`,
+      { adminNote: normalizedAdminNote },
+    )
+    return { success: response.success, message: response.message }
+  } catch (error) {
+    return {
+      success: false,
+      message: getApiErrorMessage(error, "Refund rejection failed"),
     }
   }
 }

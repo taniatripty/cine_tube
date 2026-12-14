@@ -4,10 +4,13 @@ import { ArrowLeft, Clock3, Film, Star } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
+  getRefundRequests,
   getMyPayments,
   type PaymentMediaAccess,
   type PaymentRecord,
+  type RefundRequestRecord,
 } from "@/services/payment.services"
+import RefundRequestButton from "./RefundRequestButton"
 
 const formatRuntime = (runtime: number | null): string | null => {
   if (runtime === null || runtime <= 0) return null
@@ -66,6 +69,8 @@ export default function MyPurchasePage() {
 
 async function MyPurchaseContent() {
   let payments: PaymentRecord[] = []
+  let refundRequests: RefundRequestRecord[] = []
+  let refundRequestsError: string | null = null
   let errorMessage: string | null = null
 
   try {
@@ -74,6 +79,18 @@ async function MyPurchaseContent() {
       errorMessage = response.message
     } else {
       payments = response.data ?? []
+      try {
+        const refundResponse = await getRefundRequests()
+        if (refundResponse.success) {
+          refundRequests = refundResponse.data ?? []
+        } else {
+          refundRequestsError = refundResponse.message
+        }
+      } catch (error) {
+        console.error("Failed to load refund requests:", error)
+        refundRequestsError =
+          "Your refund request status could not be loaded."
+      }
     }
   } catch (error) {
     console.error("Failed to load payments:", error)
@@ -113,6 +130,16 @@ async function MyPurchaseContent() {
           </p>
         </div>
 
+        {refundRequestsError && (
+          <p
+            className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200"
+            role="status"
+          >
+            {refundRequestsError} You can still submit a request, but an
+            existing request may be pending.
+          </p>
+        )}
+
         {payments.length === 0 ? (
           <div className="rounded-2xl border bg-card p-8 text-center">
             <Film
@@ -137,6 +164,11 @@ async function MyPurchaseContent() {
             {payments.flatMap((payment) => {
               const accesses = getUniqueAccesses(payment.mediaAccesses ?? [])
               const paymentAmount = `${payment.currency} ${payment.amount}`
+              const activeRefundRequest = refundRequests.find(
+                (request) =>
+                  request.paymentId === payment.id &&
+                  ["PENDING", "PROCESSING"].includes(request.status),
+              )
               if (accesses.length === 0) {
                 return [
                   <article
@@ -148,6 +180,13 @@ async function MyPurchaseContent() {
                       {payment.status}
                       {payment.amount ? ` · ${paymentAmount}` : ""}
                     </p>
+                    <div className="mt-4">
+                      <RefundRequestButton
+                        paymentId={payment.id}
+                        paymentStatus={payment.status}
+                        activeRequest={activeRefundRequest}
+                      />
+                    </div>
                   </article>,
                 ]
               }
@@ -227,7 +266,7 @@ async function MyPurchaseContent() {
                         </div>
                       </div>
                     </Link>
-                    <div className="px-5 pb-5">
+                    <div className="flex flex-wrap gap-2 px-5 pb-5">
                       <Button
                         variant="outline"
                         nativeButton={false}
@@ -240,6 +279,11 @@ async function MyPurchaseContent() {
                         <Star aria-hidden="true" />
                         Review
                       </Button>
+                      <RefundRequestButton
+                        paymentId={payment.id}
+                        paymentStatus={payment.status}
+                        activeRequest={activeRefundRequest}
+                      />
                     </div>
                   </article>
                 )

@@ -35,8 +35,42 @@ export type PaymentRecord = {
   mediaAccesses: PaymentMediaAccess[]
 }
 
+export type RefundRequestRecord = {
+  id: string
+  paymentId: string
+  userId: string
+  reason: string
+  status: string
+  adminNote: string | null
+  createdAt: string
+  reviewedAt: string | null
+  payment: {
+    id: string
+    status: string
+    amount: string
+    currency: string
+    purpose: string
+  }
+  user: {
+    id: string
+    name: string
+    email: string
+  }
+  reviewedBy: {
+    id: string
+    name: string
+    email: string
+  } | null
+}
+
 export async function getMyPayments<TData = unknown>(): Promise<
   ApiResponse<TData>
 > {
   return httpClient.get<TData>("/payments")
+}
+
+export async function getRefundRequests(): Promise<
+  ApiResponse<RefundRequestRecord[]>
+> {
+  return httpClient.get<RefundRequestRecord[]>("/payments/refund-requests")
 }

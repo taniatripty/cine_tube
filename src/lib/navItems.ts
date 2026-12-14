@@ -53,6 +53,18 @@ export const adminNavSections: NavSection[] = [
     ],
   },
   {
+    title: "Payments",
+    roles: ["ADMIN"],
+    items: [
+      {
+        title: "Refund Requests",
+        href: "/admin/dashboard/allrefundRequest",
+        icon: "ReceiptText",
+        roles: ["ADMIN"],
+      },
+    ],
+  },
+  {
     title: "Community & Feedback",
     roles: ["ADMIN"],
     items: [
