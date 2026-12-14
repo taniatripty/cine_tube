@@ -101,7 +101,7 @@ export async function getNewTokensWithRefreshToken(
     await setTokenInCookies(
       "better-auth.session_token",
       refreshedSessionToken,
-      ONE_DAY_IN_SECONDS
+      SEVEN_DAYS_IN_SECONDS
     )
 
     return true

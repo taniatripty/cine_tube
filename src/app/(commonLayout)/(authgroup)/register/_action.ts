@@ -115,7 +115,7 @@ export const registerActions = async (
   try {
     await setCookie("accessToken", accessToken, ONE_DAY_IN_SECONDS)
     await setCookie("refreshToken", refreshToken, SEVEN_DAYS_IN_SECONDS)
-    await setCookie("better-auth.session_token", token, ONE_DAY_IN_SECONDS)
+    await setCookie("better-auth.session_token", token, SEVEN_DAYS_IN_SECONDS)
   } catch (error) {
     console.error("Failed to save registration cookies:", error)
     return {

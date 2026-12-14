@@ -140,7 +140,7 @@ export async function proxy(request: NextRequest) {
       response.cookies.set(
         "better-auth.session_token",
         refreshedTokens.sessionToken,
-        cookieOptions
+        { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 }
       )
     }
   }
