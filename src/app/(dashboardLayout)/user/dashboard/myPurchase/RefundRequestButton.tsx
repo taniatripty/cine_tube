@@ -33,8 +33,15 @@ export default function RefundRequestButton({
 
   if (activeRequest) {
     return (
-      <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">
-        Refund {activeRequest.status.toLowerCase()}
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold capitalize ${
+          activeRequest.status === "PROCESSING"
+            ? "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300"
+            : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+        }`}
+      >
+        <RotateCcw className="size-3.5" aria-hidden="true" />
+        Refund request · {activeRequest.status.toLowerCase()}
       </span>
     )
   }

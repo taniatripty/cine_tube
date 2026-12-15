@@ -1,6 +1,14 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { ArrowLeft, Clock3, Film, Star } from "lucide-react"
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clock3,
+  CreditCard,
+  Film,
+  RotateCcw,
+  Star,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -34,6 +42,15 @@ const formatDate = (date: string | null): string | null => {
     year: "numeric",
     timeZone: "UTC",
   })
+}
+
+const PAYMENT_STATUS_STYLES: Record<string, string> = {
+  PAID: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  REFUNDED:
+    "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  PENDING:
+    "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  FAILED: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
 }
 
 const getUniqueAccesses = (
@@ -170,23 +187,103 @@ async function MyPurchaseContent() {
                   ["PENDING", "PROCESSING"].includes(request.status),
               )
               if (accesses.length === 0) {
+                const isRefunded = payment.status === "REFUNDED"
+                const paymentDate = formatDate(
+                  payment.paidAt ?? payment.createdAt,
+                )
+
                 return [
                   <article
                     key={payment.id}
-                    className="rounded-2xl border bg-card p-5 shadow-sm"
+                    className="overflow-hidden rounded-2xl border bg-card shadow-sm"
                   >
-                    <h2 className="text-lg font-semibold">Media details unavailable</h2>
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      {payment.status}
-                      {payment.amount ? ` · ${paymentAmount}` : ""}
-                    </p>
-                    <div className="mt-4">
-                      <RefundRequestButton
-                        paymentId={payment.id}
-                        paymentStatus={payment.status}
-                        activeRequest={activeRefundRequest}
-                      />
+                    <div className="flex items-start justify-between gap-4 border-b bg-muted/20 p-5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          className={`grid size-11 shrink-0 place-items-center rounded-xl ${
+                            isRefunded
+                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              : "bg-primary/10 text-primary"
+                          }`}
+                        >
+                          {isRefunded ? (
+                            <RotateCcw className="size-5" aria-hidden="true" />
+                          ) : (
+                            <CreditCard className="size-5" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                            {isRefunded
+                              ? "Refund confirmation"
+                              : "Payment record"}
+                          </p>
+                          <h2 className="mt-1 text-base font-semibold">
+                            {isRefunded
+                              ? "Refund processed"
+                              : "Purchase details"}
+                          </h2>
+                        </div>
+                      </div>
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${
+                          PAYMENT_STATUS_STYLES[payment.status] ??
+                          "border-border bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {isRefunded && (
+                          <CheckCircle2
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {payment.status.replaceAll("_", " ").toLowerCase()}
+                      </span>
                     </div>
+                    <div className="p-5">
+                      <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                            {isRefunded ? "Refund amount" : "Payment amount"}
+                          </p>
+                          <p className="mt-1 text-2xl font-semibold tracking-tight">
+                            {paymentAmount}
+                          </p>
+                        </div>
+                        <div className="text-left sm:text-right">
+                          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                            Payment type
+                          </p>
+                          <p className="mt-1 text-sm font-medium capitalize">
+                            {payment.purpose.replaceAll("_", " ").toLowerCase()}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-4 flex items-center gap-2 border-t pt-4 text-sm text-muted-foreground">
+                        <Clock3
+                          className="size-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {isRefunded ? "Payment date" : "Purchased"}:{" "}
+                          {paymentDate ?? "Date unavailable"}
+                        </span>
+                      </div>
+                      <p className="mt-4 rounded-xl border bg-muted/30 px-4 py-3 text-sm leading-6 text-muted-foreground">
+                        {isRefunded
+                          ? "This transaction has been refunded. Check your original payment method for the returned funds."
+                          : "Media details are not available for this payment."}
+                      </p>
+                    </div>
+                    {payment.status === "PAID" && (
+                      <div className="px-5 pb-5">
+                        <RefundRequestButton
+                          paymentId={payment.id}
+                          paymentStatus={payment.status}
+                          activeRequest={activeRefundRequest}
+                        />
+                      </div>
+                    )}
                   </article>,
                 ]
               }
