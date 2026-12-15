@@ -33,11 +33,16 @@ export type PaymentRecord = {
   paidAt: string | null
   createdAt: string
   mediaAccesses: PaymentMediaAccess[]
+  refundRequests?: {
+    mediaId: string | null
+    status: string
+  }[]
 }
 
 export type RefundRequestRecord = {
   id: string
   paymentId: string
+  mediaId?: string | null
   userId: string
   reason: string
   status: string

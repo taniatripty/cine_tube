@@ -11,10 +11,12 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { getMediaById } from "@/services/media.services"
 import {
   getRefundRequests,
   getMyPayments,
   type PaymentMediaAccess,
+  type PaymentMedia,
   type PaymentRecord,
   type RefundRequestRecord,
 } from "@/services/payment.services"
@@ -114,6 +116,48 @@ async function MyPurchaseContent() {
     errorMessage = "Please sign in or try again later."
   }
 
+  const refundedMediaIds = payments.flatMap((payment) => {
+    if (payment.status !== "REFUNDED" || payment.mediaAccesses?.length) {
+      return []
+    }
+
+    const mediaId =
+      payment.refundRequests?.find((request) => request.mediaId)?.mediaId ??
+      refundRequests.find(
+        (request) =>
+          request.paymentId === payment.id &&
+          request.status === "REFUNDED" &&
+          request.mediaId,
+      )?.mediaId
+
+    return mediaId ? [{ paymentId: payment.id, mediaId }] : []
+  })
+  const refundedMediaResults = await Promise.all(
+    refundedMediaIds.map(async ({ paymentId, mediaId }) => {
+      try {
+        const response = await getMediaById<PaymentMedia>(mediaId)
+        if (response.success) {
+          return { paymentId, media: response.data, error: false }
+        }
+
+        console.error(
+          `Failed to load refunded media ${mediaId}:`,
+          response.message,
+        )
+        return { paymentId, media: null, error: true }
+      } catch (error) {
+        console.error(`Failed to load refunded media ${mediaId}:`, error)
+        return { paymentId, media: null, error: true }
+      }
+    }),
+  )
+  const refundedMediaByPaymentId = new Map(
+    refundedMediaResults.flatMap((result) =>
+      result.media ? [[result.paymentId, result.media] as const] : [],
+    ),
+  )
+  const refundedMediaError = refundedMediaResults.some((result) => result.error)
+
   if (errorMessage) {
     return (
       <main className="flex-1 px-4 py-12 sm:px-6 lg:px-8">
@@ -156,6 +200,14 @@ async function MyPurchaseContent() {
             existing request may be pending.
           </p>
         )}
+        {refundedMediaError && (
+          <p
+            className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200"
+            role="status"
+          >
+            Some refunded title details could not be loaded.
+          </p>
+        )}
 
         {payments.length === 0 ? (
           <div className="rounded-2xl border bg-card p-8 text-center">
@@ -191,12 +243,64 @@ async function MyPurchaseContent() {
                 const paymentDate = formatDate(
                   payment.paidAt ?? payment.createdAt,
                 )
+                const refundedMedia = refundedMediaByPaymentId.get(payment.id)
+                const refundedPoster =
+                  refundedMedia?.poster ?? refundedMedia?.backdrop
 
                 return [
                   <article
                     key={payment.id}
                     className="overflow-hidden rounded-2xl border bg-card shadow-sm"
                   >
+                    {isRefunded && refundedMedia && (
+                      <Link
+                        href={`/media/${encodeURIComponent(refundedMedia.id)}`}
+                        className="group block"
+                      >
+                        <div
+                          className="relative aspect-[16/10] bg-slate-900 bg-cover bg-center"
+                          style={
+                            refundedPoster
+                              ? {
+                                  backgroundImage: `url("${refundedPoster}")`,
+                                }
+                              : undefined
+                          }
+                          role={refundedPoster ? "img" : undefined}
+                          aria-label={
+                            refundedPoster
+                              ? `${refundedMedia.title} poster`
+                              : undefined
+                          }
+                        >
+                          {!refundedPoster && (
+                            <div className="flex size-full items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-red-950">
+                              <Film
+                                className="size-12 text-white/40"
+                                aria-hidden="true"
+                              />
+                            </div>
+                          )}
+                          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-300/30 bg-slate-950/75 px-3 py-1.5 text-xs font-semibold text-emerald-200 shadow-lg backdrop-blur">
+                            <CheckCircle2
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
+                            Refunded
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 p-5 pb-0">
+                          <h2 className="text-lg font-semibold group-hover:text-red-600">
+                            {refundedMedia.title}
+                          </h2>
+                          {refundedMedia.releaseYear && (
+                            <span className="text-sm text-muted-foreground">
+                              {refundedMedia.releaseYear}
+                            </span>
+                          )}
+                        </div>
+                      </Link>
+                    )}
                     <div className="flex items-start justify-between gap-4 border-b bg-muted/20 p-5">
                       <div className="flex min-w-0 items-center gap-3">
                         <div
@@ -294,11 +398,14 @@ async function MyPurchaseContent() {
                 const paidDate = formatDate(payment.paidAt ?? payment.createdAt)
                 const expiryDate = formatDate(access.expiresAt)
                 const poster = media.poster ?? media.backdrop
+                const isRefunded = payment.status === "REFUNDED"
 
                 return (
                   <article
                     key={`${payment.id}:${access.mediaId}:${access.type}`}
-                    className="overflow-hidden rounded-2xl border bg-card shadow-sm"
+                    className={`overflow-hidden rounded-2xl border bg-card shadow-sm ${
+                      isRefunded ? "border-emerald-500/25" : ""
+                    }`}
                   >
                     <Link
                       href={`/media/${encodeURIComponent(media.id)}`}
@@ -321,6 +428,15 @@ async function MyPurchaseContent() {
                               aria-hidden="true"
                             />
                           </div>
+                        )}
+                        {isRefunded && (
+                          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-300/30 bg-slate-950/75 px-3 py-1.5 text-xs font-semibold text-emerald-200 shadow-lg backdrop-blur">
+                            <CheckCircle2
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
+                            Refunded
+                          </span>
                         )}
                       </div>
                       <div className="p-5">
@@ -357,8 +473,17 @@ async function MyPurchaseContent() {
                           </span>
                         </div>
                         <div className="mt-3 space-y-1 text-sm text-muted-foreground">
-                          {payment.amount && <p>Paid {paymentAmount}</p>}
-                          {paidDate && <p>Paid on {paidDate}</p>}
+                          {payment.amount && (
+                            <p>
+                              {isRefunded ? "Refunded" : "Paid"} {paymentAmount}
+                            </p>
+                          )}
+                          {paidDate && (
+                            <p>
+                              {isRefunded ? "Original payment" : "Paid on"}{" "}
+                              {paidDate}
+                            </p>
+                          )}
                           {expiryDate && <p>Access until {expiryDate}</p>}
                         </div>
                       </div>
