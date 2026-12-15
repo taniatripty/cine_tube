@@ -803,7 +803,7 @@ async function MediaDetailsContent({
                 <div className="flex justify-between gap-4 pt-3">
                   <dt className="text-muted-foreground">Average rating</dt>
                   <dd className="text-right font-medium">
-                    {media.averageRating.toFixed(1)} / 5 ({media.ratingCount})
+                    {media.averageRating.toFixed(1)} / 10 ({media.ratingCount})
                   </dd>
                 </div>
               )}
