@@ -8,6 +8,7 @@ import {
   Film,
   RotateCcw,
   Star,
+  Tv,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -158,6 +159,46 @@ async function MyPurchaseContent() {
   )
   const refundedMediaError = refundedMediaResults.some((result) => result.error)
 
+  const paidMediaIds = [
+    ...new Set(
+      payments
+        .filter((payment) => payment.status === "PAID")
+        .flatMap((payment) =>
+          getUniqueAccesses(payment.mediaAccesses ?? []).map(
+            (access) => access.mediaId,
+          ),
+        ),
+    ),
+  ]
+  const paidMediaResults = await Promise.all(
+    paidMediaIds.map(async (mediaId) => {
+      try {
+        const response = await getMediaById<PaymentMedia>(mediaId)
+        if (response.success) {
+          return { mediaId, media: response.data, error: false }
+        }
+
+        console.error(
+          `Failed to load streaming links for media ${mediaId}:`,
+          response.message,
+        )
+        return { mediaId, media: null, error: true }
+      } catch (error) {
+        console.error(
+          `Failed to load streaming links for media ${mediaId}:`,
+          error,
+        )
+        return { mediaId, media: null, error: true }
+      }
+    }),
+  )
+  const paidMediaById = new Map(
+    paidMediaResults.flatMap((result) =>
+      result.media ? [[result.mediaId, result.media] as const] : [],
+    ),
+  )
+  const streamingLinksError = paidMediaResults.some((result) => result.error)
+
   if (errorMessage) {
     return (
       <main className="flex-1 px-4 py-12 sm:px-6 lg:px-8">
@@ -206,6 +247,14 @@ async function MyPurchaseContent() {
             role="status"
           >
             Some refunded title details could not be loaded.
+          </p>
+        )}
+        {streamingLinksError && (
+          <p
+            className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200"
+            role="status"
+          >
+            Streaming links could not be loaded for some paid titles.
           </p>
         )}
 
@@ -489,6 +538,24 @@ async function MyPurchaseContent() {
                       </div>
                     </Link>
                     <div className="flex flex-wrap gap-2 px-5 pb-5">
+                      {payment.status === "PAID" &&
+                        (
+                          paidMediaById.get(media.id)?.mediaAvailabilities ??
+                          []
+                        ).map(
+                          (availability) => (
+                            <a
+                              key={availability.id}
+                              href={availability.streamingUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-red-500"
+                            >
+                              <Tv aria-hidden="true" />
+                              Watch on {availability.Platform.name}
+                            </a>
+                          ),
+                        )}
                       <Button
                         variant="outline"
                         nativeButton={false}

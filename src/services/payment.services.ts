@@ -11,6 +11,13 @@ export type PaymentMedia = {
   releaseDate: string | null
   releaseYear: number | null
   runtime: number | null
+  mediaAvailabilities?: {
+    id: string
+    streamingUrl: string
+    Platform: {
+      name: string
+    }
+  }[]
 }
 
 export type PaymentMediaAccess = {

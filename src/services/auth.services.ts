@@ -25,6 +25,7 @@ export type UserInfo = {
   email: string
   emailVerified: boolean
   needPasswordChange: boolean
+  image?: string | null
   role?: string
 }
 
@@ -187,6 +188,7 @@ export async function getUserInfo(
       email: data.email,
       emailVerified: data.emailVerified,
       needPasswordChange,
+      image: typeof data.image === "string" ? data.image : null,
       role: userRole,
     }
   } catch (error) {
@@ -196,7 +198,7 @@ export async function getUserInfo(
 }
 
 export async function getCurrentUserAction(): Promise<
-  Pick<UserInfo, "name" | "email" | "role"> | null
+  Pick<UserInfo, "name" | "email" | "role" | "image"> | null
 > {
   const cookieStore = await cookies()
   const accessToken = cookieStore.get("accessToken")?.value
@@ -208,6 +210,7 @@ export async function getCurrentUserAction(): Promise<
   let roleFromToken: string | undefined
   let nameFromToken: string | undefined
   let emailFromToken: string | undefined
+  let imageFromToken: string | null | undefined
 
   try {
     const decoded = jwt.decode(accessToken)
@@ -216,6 +219,9 @@ export async function getCurrentUserAction(): Promise<
       if (typeof rec.role === "string") roleFromToken = rec.role
       if (typeof rec.name === "string") nameFromToken = rec.name
       if (typeof rec.email === "string") emailFromToken = rec.email
+      if (typeof rec.image === "string" || rec.image === null) {
+        imageFromToken = rec.image
+      }
     }
   } catch {
     // ignore
@@ -231,6 +237,7 @@ export async function getCurrentUserAction(): Promise<
       name: user.name,
       email: user.email,
       role: user.role || roleFromToken,
+      image: user.image,
     }
   }
 
@@ -239,6 +246,7 @@ export async function getCurrentUserAction(): Promise<
       name: nameFromToken || emailFromToken || "User",
       email: emailFromToken || "",
       role: roleFromToken || "USER",
+      image: imageFromToken,
     }
   }
 

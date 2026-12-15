@@ -152,18 +152,69 @@ export const allNavSections: NavSection[] = [
   ...userNavSections,
 ]
 
+const getSectionsForRole = (role: UserRole): NavSection[] => {
+  const defaultDashboard =
+    role === "ADMIN" ? "/admin/dashboard" : "/user/dashboard"
+  const roleSections = role === "ADMIN" ? adminNavSections : userNavSections
+  const settingSection: NavSection = {
+    title: "Setting",
+    items: [
+      {
+        title: "Change Password",
+        href: "/changePassword",
+        icon: "Settings",
+      },
+      {
+        title: "Notifications",
+        href: "/notifications",
+        icon: "Bell",
+      },
+    ],
+  }
+
+  return [
+    {
+      items: [
+        {
+          title: "Home",
+          href: "/",
+          icon: "Home",
+        },
+        {
+          title: "Dashboard",
+          href: defaultDashboard,
+          icon: "LayoutDashboard",
+          roles: [role],
+        },
+        {
+          title: "My Profile",
+          href: "/myProfile",
+          icon: "User",
+        },
+      ],
+    },
+    ...roleSections
+      .map((section) => ({
+        ...section,
+        items: section.items.filter((item) => item.title !== "Dashboard"),
+      }))
+      .filter((section) => section.items.length > 0),
+    settingSection,
+  ]
+}
+
 /**
  * Flat list of all admin navigation items
  */
-export const adminNavItems: NavItem[] = adminNavSections.flatMap(
-  (section) => section.items
+export const adminNavItems: NavItem[] = getSectionsForRole("ADMIN").flatMap(
+  (section) => section.items,
 )
 
 /**
  * Flat list of all user navigation items
  */
-export const userNavItems: NavItem[] = userNavSections.flatMap(
-  (section) => section.items
+export const userNavItems: NavItem[] = getSectionsForRole("USER").flatMap(
+  (section) => section.items,
 )
 
 /**
@@ -176,14 +227,10 @@ export function getNavSectionsByRole(role?: string): NavSection[] {
   const normalizedRole = role?.toUpperCase() as UserRole | undefined
 
   if (normalizedRole === "ADMIN") {
-    return adminNavSections
+    return getSectionsForRole("ADMIN")
   }
 
-  if (normalizedRole === "USER") {
-    return userNavSections
-  }
-
-  return userNavSections
+  return getSectionsForRole("USER")
 }
 
 /**
