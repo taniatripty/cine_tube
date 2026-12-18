@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import { useForm } from "@tanstack/react-form"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 import AppField from "@/components/shared/form/Appfield"
@@ -23,12 +24,14 @@ type ResetPasswordFormProps = {
     otp: string
     newPassword: string
   }) => Promise<ActionResult>
+  initialEmail?: string
 }
 
 const isEmail = (email: string): boolean =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
 export function ForgotPasswordForm({ onSubmit }: ForgotPasswordFormProps) {
+  const router = useRouter()
   const [result, setResult] = useState<ActionResult | null>(null)
 
   const form = useForm({
@@ -43,6 +46,9 @@ export function ForgotPasswordForm({ onSubmit }: ForgotPasswordFormProps) {
           toast.success("Reset code requested", {
             description: actionResult.message,
           })
+          router.push(
+            `/resetPassword?email=${encodeURIComponent(value.email.trim())}`
+          )
         } else {
           toast.error("Could not request reset code", {
             description: actionResult.message,
@@ -124,12 +130,15 @@ export function ForgotPasswordForm({ onSubmit }: ForgotPasswordFormProps) {
   )
 }
 
-export function ResetPasswordForm({ onSubmit }: ResetPasswordFormProps) {
+export function ResetPasswordForm({
+  onSubmit,
+  initialEmail = "",
+}: ResetPasswordFormProps) {
   const [result, setResult] = useState<ActionResult | null>(null)
 
   const form = useForm({
     defaultValues: {
-      email: "",
+      email: initialEmail,
       otp: "",
       newPassword: "",
       confirmPassword: "",
