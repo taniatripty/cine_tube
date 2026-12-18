@@ -1,7 +1,6 @@
 "use server"
 
 import axios from "axios"
-import { redirect } from "next/navigation"
 
 import { httpClient } from "@/lib/axios/httpClient"
 import { setCookie } from "@/lib/cookieUtils"
@@ -18,7 +17,9 @@ type RegisterPayload = {
   confirmPassword: string
 }
 
-type RegisterActionResult = Pick<ApiErrorResponse, "success" | "message">
+type RegisterActionResult = Pick<ApiErrorResponse, "success" | "message"> & {
+  redirectTo?: string
+}
 
 const isRegisterPayload = (payload: unknown): payload is RegisterPayload => {
   if (typeof payload !== "object" || payload === null) {
@@ -124,5 +125,9 @@ export const registerActions = async (
     }
   }
 
-  redirect("/")
+  return {
+    success: true,
+    message: "Account created successfully.",
+    redirectTo: "/",
+  }
 }

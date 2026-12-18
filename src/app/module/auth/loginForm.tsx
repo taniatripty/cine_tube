@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { useForm } from "@tanstack/react-form"
 import { Eye, EyeOff } from "lucide-react"
 import { FcGoogle } from "react-icons/fc"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { useState } from "react"
 
 export type LoginFormValues = {
@@ -16,6 +18,7 @@ export type LoginFormValues = {
 type LoginActionResult = {
   success: boolean
   message: string
+  redirectTo?: string
 }
 
 type LoginFormProps = {
@@ -25,6 +28,7 @@ type LoginFormProps = {
 }
 
 const LoginForm = ({ onSubmit }: LoginFormProps) => {
+  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const googleAuthBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(
@@ -39,9 +43,35 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
     } satisfies LoginFormValues,
     onSubmit: async ({ value }) => {
       setSubmitError(null)
-      const result = await onSubmit?.(value)
-      if (result && !result.success) {
-        setSubmitError(result.message)
+      try {
+        const result = await onSubmit?.(value)
+        if (!result) return
+
+        if (result.success) {
+          toast.success("Signed in", { description: result.message })
+          if (result.redirectTo) {
+            router.push(result.redirectTo)
+          }
+        } else {
+          setSubmitError(result.message)
+          if (result.message === "Email not verified") {
+            toast.info("Verify your email", {
+              description: "Please verify your email address to continue.",
+            })
+          } else {
+            toast.error("Could not sign in", {
+              description: result.message,
+            })
+          }
+          if (result.redirectTo) {
+            router.push(result.redirectTo)
+          }
+        }
+      } catch (error) {
+        console.error("Login failed:", error)
+        const message = "Login failed due to an unexpected error."
+        setSubmitError(message)
+        toast.error("Could not sign in", { description: message })
       }
     },
   })

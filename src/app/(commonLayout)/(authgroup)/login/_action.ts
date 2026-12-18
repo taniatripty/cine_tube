@@ -1,7 +1,6 @@
 "use server"
 
 import axios from "axios"
-import { redirect } from "next/navigation"
 
 import { httpClient } from "@/lib/axios/httpClient"
 import { setCookie } from "@/lib/cookieUtils"
@@ -14,6 +13,10 @@ const SEVEN_DAYS_IN_SECONDS = 7 * ONE_DAY_IN_SECONDS
 type LoginPayload = {
   email: string
   password: string
+}
+
+type LoginActionResult = Pick<ApiErrorResponse, "success" | "message"> & {
+  redirectTo?: string
 }
 
 const isLoginPayload = (payload: unknown): payload is LoginPayload => {
@@ -40,7 +43,7 @@ const getSafeRedirectPath = (path?: string): string => {
 export const logInactions = async (
   payload: LoginPayload,
   redirectPath?: string
-): Promise<LoginResponse | ApiErrorResponse> => {
+): Promise<LoginActionResult> => {
   if (!isLoginPayload(payload) || !payload.email.trim() || !payload.password) {
     return {
       success: false,
@@ -60,7 +63,11 @@ export const logInactions = async (
       const message = error.response?.data?.message
 
       if (message === "Email not verified") {
-        redirect(`/verifyEmail?email=${encodeURIComponent(payload.email.trim())}`)
+        return {
+          success: false,
+          message,
+          redirectTo: `/verifyEmail?email=${encodeURIComponent(payload.email.trim())}`,
+        }
       }
 
       return {
@@ -78,7 +85,11 @@ export const logInactions = async (
 
   if (!response.success) {
     if (response.message === "Email not verified") {
-      redirect(`/verifyEmail?email=${encodeURIComponent(payload.email.trim())}`)
+      return {
+        success: false,
+        message: response.message,
+        redirectTo: `/verifyEmail?email=${encodeURIComponent(payload.email.trim())}`,
+      }
     }
 
     return {
@@ -88,9 +99,6 @@ export const logInactions = async (
   }
 
   const { accessToken, refreshToken, token, user } = response.data
-   const {emailVerified,role,needpasswordChange,email}=user
-
- 
 
   try {
     await setCookie("accessToken", accessToken, ONE_DAY_IN_SECONDS)
@@ -105,16 +113,27 @@ export const logInactions = async (
   }
 
   if (user.needpasswordChange) {
-    redirect(`/resetPass?email=${encodeURIComponent(user.email)}`)
+    return {
+      success: true,
+      message: "Signed in successfully.",
+      redirectTo: `/resetPass?email=${encodeURIComponent(user.email)}`,
+    }
   }
 
   if (redirectPath) {
-    redirect(getSafeRedirectPath(redirectPath))
+    return {
+      success: true,
+      message: "Signed in successfully.",
+      redirectTo: getSafeRedirectPath(redirectPath),
+    }
   }
 
-  if (role?.toUpperCase() === "ADMIN") {
-    redirect("/admin/dashboard")
+  return {
+    success: true,
+    message: "Signed in successfully.",
+    redirectTo:
+      user.role?.toUpperCase() === "ADMIN"
+        ? "/admin/dashboard"
+        : "/user/dashboard",
   }
-
-  redirect("/user/dashboard")
 }

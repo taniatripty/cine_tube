@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import { useForm } from "@tanstack/react-form"
+import { toast } from "sonner"
 
 import AppField from "@/components/shared/form/Appfield"
 import AppSubmitButton from "@/components/shared/form/AppSubmitButton"
@@ -34,7 +35,30 @@ export function ForgotPasswordForm({ onSubmit }: ForgotPasswordFormProps) {
     defaultValues: { email: "" },
     onSubmit: async ({ value }) => {
       setResult(null)
-      setResult(await onSubmit(value.email))
+      try {
+        const actionResult = await onSubmit(value.email)
+        setResult(actionResult)
+
+        if (actionResult.success) {
+          toast.success("Reset code requested", {
+            description: actionResult.message,
+          })
+        } else {
+          toast.error("Could not request reset code", {
+            description: actionResult.message,
+          })
+        }
+      } catch (error) {
+        console.error("Password reset request failed:", error)
+        const actionResult = {
+          success: false,
+          message: "Could not request a reset code. Please try again.",
+        }
+        setResult(actionResult)
+        toast.error("Could not request reset code", {
+          description: actionResult.message,
+        })
+      }
     },
   })
 
@@ -112,13 +136,34 @@ export function ResetPasswordForm({ onSubmit }: ResetPasswordFormProps) {
     },
     onSubmit: async ({ value }) => {
       setResult(null)
-      setResult(
-        await onSubmit({
+      try {
+        const actionResult = await onSubmit({
           email: value.email,
           otp: value.otp,
           newPassword: value.newPassword,
         })
-      )
+        setResult(actionResult)
+
+        if (actionResult.success) {
+          toast.success("Password reset", {
+            description: actionResult.message,
+          })
+        } else {
+          toast.error("Could not reset password", {
+            description: actionResult.message,
+          })
+        }
+      } catch (error) {
+        console.error("Password reset failed:", error)
+        const actionResult = {
+          success: false,
+          message: "Could not reset your password. Please try again.",
+        }
+        setResult(actionResult)
+        toast.error("Could not reset password", {
+          description: actionResult.message,
+        })
+      }
     },
   })
 

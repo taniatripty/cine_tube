@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { useForm } from "@tanstack/react-form"
 import { Eye, EyeOff } from "lucide-react"
 import { FcGoogle } from "react-icons/fc"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { useState } from "react"
 
 export type RegisterFormValues = {
@@ -18,6 +20,7 @@ export type RegisterFormValues = {
 type RegisterActionResult = {
   success: boolean
   message: string
+  redirectTo?: string
 }
 
 type RegisterFormProps = {
@@ -27,6 +30,7 @@ type RegisterFormProps = {
 }
 
 const RegisterForm = ({ onSubmit }: RegisterFormProps) => {
+  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [submitResult, setSubmitResult] = useState<RegisterActionResult | null>(
@@ -46,9 +50,31 @@ const RegisterForm = ({ onSubmit }: RegisterFormProps) => {
     } satisfies RegisterFormValues,
     onSubmit: async ({ value }) => {
       setSubmitResult(null)
-      const result = await onSubmit?.(value)
-      if (result) {
+      try {
+        const result = await onSubmit?.(value)
+        if (!result) return
+
         setSubmitResult(result)
+        if (result.success) {
+          toast.success("Account created", { description: result.message })
+          if (result.redirectTo) {
+            router.push(result.redirectTo)
+          }
+        } else {
+          toast.error("Could not create account", {
+            description: result.message,
+          })
+        }
+      } catch (error) {
+        console.error("Registration failed:", error)
+        const failure = {
+          success: false,
+          message: "Registration failed due to an unexpected error.",
+        }
+        setSubmitResult(failure)
+        toast.error("Could not create account", {
+          description: failure.message,
+        })
       }
     },
   })
