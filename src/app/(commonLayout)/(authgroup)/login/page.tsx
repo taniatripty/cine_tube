@@ -22,6 +22,14 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <LoginForm onSubmit={logInactions} />
+          <p className="text-center text-sm">
+            <Link
+              href="/forgetPassword"
+              className="font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </p>
           <p className="text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}
             <Link

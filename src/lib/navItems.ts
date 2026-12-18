@@ -165,6 +165,11 @@ const getSectionsForRole = (role: UserRole): NavSection[] => {
         icon: "Settings",
       },
       {
+        title: "Reset Password",
+        href: "/resetPassword",
+        icon: "Settings",
+      },
+      {
         title: "Notifications",
         href: "/notifications",
         icon: "Bell",
