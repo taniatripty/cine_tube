@@ -15,8 +15,7 @@ const browseLinks = [
 ];
 
 const supportLinks = [
-  { label: "My List", href: "/watchList" },
-  { label: "Watchlist", href: "/watchList" },
+  { label: "My List", href: "/user/dashboard/watchList" },
   { label: "Help Center", href: "/help" },
   { label: "Contact", href: "/contact" },
 ];

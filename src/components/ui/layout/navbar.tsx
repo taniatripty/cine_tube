@@ -21,7 +21,11 @@ const navigationLinks = [
   { label: "Home", href: "/" },
   { label: "Movies", href: "/movies" },
   { label: "TV Shows", href: "/tv-shows" },
-  { label: "My List", href: "/watchList" },
+  { label: "Top Rated", href: "/top-rated" },
+  { label: "Popular Series", href: "/popular-series" },
+  { label: "Newly Added", href: "/newly-added" },
+  { label: "Plans", href: "/plans" },
+  { label: "About", href: "/about" },
 ]
 
 type NavbarUser = {
@@ -32,16 +36,16 @@ type NavbarUser = {
 
 export function NavbarSkeleton() {
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-slate-950 text-slate-100 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
+        <div className="flex shrink-0 items-center gap-2 font-semibold tracking-tight text-white">
           <Clapperboard className="size-6 text-red-600" aria-hidden="true" />
           <span className="text-lg">
             Cine<span className="text-red-600">Tube</span>
           </span>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <div className="h-9 w-24 rounded-md bg-muted/60 animate-pulse" />
+          <div className="h-9 w-24 animate-pulse rounded-md bg-white/10" />
         </div>
       </div>
     </header>
@@ -91,17 +95,22 @@ function NavbarContent() {
     user?.role?.toUpperCase() === "ADMIN"
       ? "/admin/dashboard"
       : "/user/dashboard"
-
   const navLinks = user
     ? [...navigationLinks, { label: "Dashboard", href: dashboardHref }]
     : navigationLinks
 
+  const isLinkActive = (href: string) => {
+    return href === "/"
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`)
+  }
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-slate-950 text-slate-100 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 font-semibold tracking-tight"
+          className="flex shrink-0 items-center gap-2 font-semibold tracking-tight text-white"
           aria-label="CineTube home"
         >
           <Clapperboard className="size-6 text-red-600" aria-hidden="true" />
@@ -112,36 +121,52 @@ function NavbarContent() {
 
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-1 xl:flex"
         >
-          {navLinks.map((link) => (
-            <Button
-              key={link.label}
-              variant="ghost"
-              nativeButton={false}
-              render={<Link href={link.href} />}
-            >
-              {link.label}
-            </Button>
-          ))}
+          {navLinks.map((link) => {
+            const active = isLinkActive(link.href)
+
+            return (
+              <Button
+                key={link.label}
+                variant="ghost"
+                className={
+                  active
+                    ? "bg-red-600/20 text-white hover:bg-red-600/30 hover:text-white"
+                    : "text-slate-300 hover:bg-white/10 hover:text-white"
+                }
+                aria-current={active ? "page" : undefined}
+                nativeButton={false}
+                render={<Link href={link.href} />}
+              >
+                {link.label}
+              </Button>
+            )
+          })}
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
           {authPending ? (
             <div
-              className="hidden h-9 w-40 animate-pulse rounded-md bg-muted sm:block"
+              className="hidden h-9 w-40 animate-pulse rounded-md bg-white/10 sm:block"
               aria-hidden="true"
             />
           ) : user ? (
             <div className="hidden items-center gap-3 sm:flex">
               <div className="max-w-40 text-right">
-                <p className="truncate text-sm font-medium">{user.name}</p>
-                <p className="truncate text-xs text-muted-foreground">
+                <p className="truncate text-sm font-medium text-white">
+                  {user.name}
+                </p>
+                <p className="truncate text-xs text-slate-400">
                   {user.email}
                 </p>
               </div>
               <form action={handleLogOut}>
-                <Button type="submit" variant="outline">
+                <Button
+                  type="submit"
+                  variant="outline"
+                  className="border-white/20 bg-transparent text-slate-100 hover:bg-white/10 hover:text-white"
+                >
                   Log out
                 </Button>
               </form>
@@ -150,12 +175,17 @@ function NavbarContent() {
             <div className="hidden items-center gap-2 sm:flex">
               <Button
                 variant="outline"
+                className="border-white/20 bg-transparent text-slate-100 hover:bg-white/10 hover:text-white"
                 nativeButton={false}
                 render={<Link href="/login" />}
               >
                 Sign in
               </Button>
-              <Button nativeButton={false} render={<Link href="/register" />}>
+              <Button
+                className="bg-red-600 text-white hover:bg-red-500"
+                nativeButton={false}
+                render={<Link href="/register" />}
+              >
                 Register
               </Button>
             </div>
@@ -167,7 +197,7 @@ function NavbarContent() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="md:hidden"
+                  className="text-slate-200 hover:bg-white/10 hover:text-white xl:hidden"
                   aria-label="Open navigation menu"
                 />
               }
@@ -182,17 +212,26 @@ function NavbarContent() {
                 aria-label="Mobile navigation"
                 className="flex flex-col gap-1 px-4"
               >
-                {navLinks.map((link) => (
-                  <Button
-                    key={link.label}
-                    variant="ghost"
-                    className="justify-start"
-                    nativeButton={false}
-                    render={<Link href={link.href} />}
-                  >
-                    {link.label}
-                  </Button>
-                ))}
+                {navLinks.map((link) => {
+                  const active = isLinkActive(link.href)
+
+                  return (
+                    <Button
+                      key={link.label}
+                      variant="ghost"
+                      className={`justify-start ${
+                        active
+                          ? "bg-muted text-foreground"
+                          : "text-muted-foreground"
+                      }`}
+                      aria-current={active ? "page" : undefined}
+                      nativeButton={false}
+                      render={<Link href={link.href} />}
+                    >
+                      {link.label}
+                    </Button>
+                  )
+                })}
                 {authPending ? null : user ? (
                   <div className="mt-3 space-y-3 rounded-md border p-3">
                     <div className="min-w-0">
