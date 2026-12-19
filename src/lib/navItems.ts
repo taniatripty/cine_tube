@@ -1,4 +1,4 @@
-import type { NavItem, NavSection, UserRole } from "@/types/dashboard.types"
+import type { NavItem, NavSection, UserRole } from "@/types/dashboard.types";
 
 /**
  * Admin navigation items for CineTube management portal
@@ -88,7 +88,7 @@ export const adminNavSections: NavSection[] = [
       },
     ],
   },
-]
+];
 
 /**
  * Regular user navigation items for CineTube subscriber dashboard
@@ -130,7 +130,7 @@ export const userNavSections: NavSection[] = [
       },
     ],
   },
-]
+];
 
 /**
  * Common links displayed at the bottom of the dashboard sidebar
@@ -142,7 +142,7 @@ export const commonNavItems: NavItem[] = [
     icon: "Compass",
     external: false,
   },
-]
+];
 
 /**
  * All dashboard sections grouped together
@@ -150,12 +150,12 @@ export const commonNavItems: NavItem[] = [
 export const allNavSections: NavSection[] = [
   ...adminNavSections,
   ...userNavSections,
-]
+];
 
 const getSectionsForRole = (role: UserRole): NavSection[] => {
   const defaultDashboard =
-    role === "ADMIN" ? "/admin/dashboard" : "/user/dashboard"
-  const roleSections = role === "ADMIN" ? adminNavSections : userNavSections
+    role === "ADMIN" ? "/admin/dashboard" : "/user/dashboard";
+  const roleSections = role === "ADMIN" ? adminNavSections : userNavSections;
   const settingSection: NavSection = {
     title: "Setting",
     items: [
@@ -175,7 +175,7 @@ const getSectionsForRole = (role: UserRole): NavSection[] => {
         icon: "Bell",
       },
     ],
-  }
+  };
 
   return [
     {
@@ -205,22 +205,22 @@ const getSectionsForRole = (role: UserRole): NavSection[] => {
       }))
       .filter((section) => section.items.length > 0),
     settingSection,
-  ]
-}
+  ];
+};
 
 /**
  * Flat list of all admin navigation items
  */
 export const adminNavItems: NavItem[] = getSectionsForRole("ADMIN").flatMap(
   (section) => section.items,
-)
+);
 
 /**
  * Flat list of all user navigation items
  */
 export const userNavItems: NavItem[] = getSectionsForRole("USER").flatMap(
   (section) => section.items,
-)
+);
 
 /**
  * Helper function to retrieve navigation sections filtered by role
@@ -229,13 +229,13 @@ export const userNavItems: NavItem[] = getSectionsForRole("USER").flatMap(
  * @returns Array of NavSection corresponding to the given role
  */
 export function getNavSectionsByRole(role?: string): NavSection[] {
-  const normalizedRole = role?.toUpperCase() as UserRole | undefined
+  const normalizedRole = role?.toUpperCase() as UserRole | undefined;
 
   if (normalizedRole === "ADMIN") {
-    return getSectionsForRole("ADMIN")
+    return getSectionsForRole("ADMIN");
   }
 
-  return getSectionsForRole("USER")
+  return getSectionsForRole("USER");
 }
 
 /**
@@ -245,15 +245,15 @@ export function getNavSectionsByRole(role?: string): NavSection[] {
  * @returns Array of NavItem corresponding to the given role
  */
 export function getNavItemsByRole(role?: string): NavItem[] {
-  const normalizedRole = role?.toUpperCase() as UserRole | undefined
+  const normalizedRole = role?.toUpperCase() as UserRole | undefined;
 
   if (normalizedRole === "ADMIN") {
-    return adminNavItems
+    return adminNavItems;
   }
 
   if (normalizedRole === "USER") {
-    return userNavItems
+    return userNavItems;
   }
 
-  return userNavItems
+  return userNavItems;
 }
