@@ -11,6 +11,7 @@ import {
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { AdminStats } from "@/services/stats.services"
+import { AdminPaymentChart } from "@/components/shared/dashboard/AdminPaymentChart"
 
 const formatDate = (value: string): string => {
   const date = new Date(value)
@@ -145,6 +146,14 @@ export function AdminStatsDashboard({ stats }: { stats: AdminStats }) {
         {cards.map((card) => (
           <StatCard key={card.title} {...card} />
         ))}
+      </section>
+
+      <section aria-label="Payment chart">
+        <AdminPaymentChart
+          paid={summary.payments.paid}
+          unpaid={summary.payments.unpaid}
+          refunded={summary.payments.refunded}
+        />
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
