@@ -1,15 +1,19 @@
-import { CalendarDays, Clock3, Sparkles } from "lucide-react"
-import { MONTHLY_SUBSCRIPTION_PRICE_ID } from "@/services/subscription.config"
+import { CalendarDays, Sparkles } from "lucide-react"
+import {
+  MONTHLY_SUBSCRIPTION_PRICE_ID,
+  THREE_MONTH_SUBSCRIPTION_PRICE_ID,
+  WEEKLY_SUBSCRIPTION_PRICE_ID,
+} from "@/services/subscription.config"
 import SubscriptionPlanButton from "./SubscriptionPlanButton"
 
 const plans = [
   {
-    name: "15-Day Plan",
-    duration: "15",
-    unit: "days",
-    description: "A recurring plan for a shorter CineTube stay.",
-    icon: Clock3,
-    stripePriceId: process.env.STRIPE_PRICE_15_DAY,
+    name: "Weekly Plan",
+    duration: "1",
+    unit: "week",
+    description: "A recurring plan for a week of CineTube.",
+    icon: CalendarDays,
+    stripePriceId: WEEKLY_SUBSCRIPTION_PRICE_ID,
   },
   {
     name: "Monthly Plan",
@@ -18,6 +22,14 @@ const plans = [
     description: "A recurring plan for a full month of discoveries.",
     icon: CalendarDays,
     stripePriceId: MONTHLY_SUBSCRIPTION_PRICE_ID,
+  },
+  {
+    name: "3-Month Plan",
+    duration: "3",
+    unit: "months",
+    description: "A recurring plan for three months of discoveries.",
+    icon: CalendarDays,
+    stripePriceId: THREE_MONTH_SUBSCRIPTION_PRICE_ID,
   },
 ]
 
@@ -51,7 +63,7 @@ export default function SubscriptionPlan() {
           </p>
         </div>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-2">
+        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {plans.map(
             (
               {

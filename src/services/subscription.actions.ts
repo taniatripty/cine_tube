@@ -4,7 +4,11 @@ import axios from "axios"
 import { revalidatePath } from "next/cache"
 
 import type { ApiErrorResponse } from "@/types/api.types"
-import { MONTHLY_SUBSCRIPTION_PRICE_ID } from "@/services/subscription.config"
+import {
+  MONTHLY_SUBSCRIPTION_PRICE_ID,
+  THREE_MONTH_SUBSCRIPTION_PRICE_ID,
+  WEEKLY_SUBSCRIPTION_PRICE_ID,
+} from "@/services/subscription.config"
 import {
   cancelSubscription,
   createSubscriptionCheckout,
@@ -53,8 +57,9 @@ export async function createSubscriptionCheckoutAction(
 
   const normalizedPriceId = stripePriceId.trim()
   const availablePriceIds = [
-    process.env.STRIPE_PRICE_15_DAY,
+    WEEKLY_SUBSCRIPTION_PRICE_ID,
     MONTHLY_SUBSCRIPTION_PRICE_ID,
+    THREE_MONTH_SUBSCRIPTION_PRICE_ID,
   ].filter((priceId): priceId is string => Boolean(priceId?.trim()))
 
   if (!availablePriceIds.includes(normalizedPriceId)) {
