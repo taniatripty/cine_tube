@@ -111,6 +111,12 @@ export const userNavSections: NavSection[] = [
         roles: ["USER"],
       },
       {
+        title: "My Subscriptions",
+        href: "/user/dashboard/subscriptions",
+        icon: "CreditCard",
+        roles: ["USER"],
+      },
+      {
         title: "My Purchases",
         href: "/user/dashboard/myPurchase",
         icon: "ShoppingBag",

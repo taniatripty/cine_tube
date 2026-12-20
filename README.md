@@ -20,6 +20,18 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Subscription checkout
+
+The monthly plan uses Stripe Price ID
+`price_1Uog5rCji8fIUDJkOrNQpjIw`. Make sure this is an active recurring price
+in the same Stripe account and mode used by the backend. The optional 15-day
+plan uses `STRIPE_PRICE_15_DAY`; its button stays unavailable until that
+environment variable is set. Configure the same allowed prices in the backend;
+frontend configuration is not a replacement for backend price validation.
+
+The subscription API supports recurring prices only. Lifetime access must use a
+separate one-time payment flow.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
