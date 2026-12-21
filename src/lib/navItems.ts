@@ -177,7 +177,7 @@ const getSectionsForRole = (role: UserRole): NavSection[] => {
       },
       {
         title: "Notifications",
-        href: "/notifications",
+        href: "/notification",
         icon: "Bell",
       },
     ],

@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation"
 import {
   Clapperboard,
   Search,
-  Bell,
   LogOut,
   ExternalLink,
   LayoutDashboard,
@@ -15,7 +14,6 @@ import {
   ChevronDown,
   Menu,
   X,
-  CheckCheck,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -26,6 +24,7 @@ import { getIconComponent } from "@/lib/iconMapper"
 import { getNavSectionsByRole } from "@/lib/navItems"
 import { logOutAction } from "@/services/auth.services"
 import type { NavSection } from "@/types/dashboard.types"
+import NotificationDropdown from "./NoticationDropDown"
 
 export type DashboardNavbarUser = {
   name: string
@@ -83,10 +82,8 @@ export default function DashboardNavbarContent({
   const router = useRouter()
 
   const [isProfileOpen, setIsProfileOpen] = useState(false)
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
-  const [unreadNotifications, setUnreadNotifications] = useState(2)
 
   // React-recommended way to reset state on route transition without triggering effect warnings
   const [prevPathname, setPrevPathname] = useState(pathname)
@@ -94,11 +91,9 @@ export default function DashboardNavbarContent({
     setPrevPathname(pathname)
     setIsMobileMenuOpen(false)
     setIsProfileOpen(false)
-    setIsNotificationsOpen(false)
   }
 
   const profileRef = useRef<HTMLDivElement>(null)
-  const notificationsRef = useRef<HTMLDivElement>(null)
 
   const isAdmin = user?.role?.toUpperCase() === "ADMIN" || pathname.startsWith("/admin")
   const activeNavSections =
@@ -112,12 +107,6 @@ export default function DashboardNavbarContent({
       const target = event.target as Node
       if (profileRef.current && !profileRef.current.contains(target)) {
         setIsProfileOpen(false)
-      }
-      if (
-        notificationsRef.current &&
-        !notificationsRef.current.contains(target)
-      ) {
-        setIsNotificationsOpen(false)
       }
     }
 
@@ -247,68 +236,7 @@ export default function DashboardNavbarContent({
             <span>Main Site</span>
           </Button>
 
-          {/* Notifications Dropdown */}
-          <div className="relative" ref={notificationsRef}>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative size-9"
-              aria-label="View notifications"
-              onClick={() => setIsNotificationsOpen((prev) => !prev)}
-            >
-              <Bell className="size-4" />
-              {unreadNotifications > 0 && (
-                <span className="absolute top-1.5 right-1.5 flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-                  <span className="relative inline-flex size-2 rounded-full bg-red-600" />
-                </span>
-              )}
-            </Button>
-
-            {isNotificationsOpen && (
-              <div className="absolute right-0 mt-2 w-80 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/10 z-50 animate-in fade-in-0 zoom-in-95 duration-100">
-                <div className="flex items-center justify-between pb-2 mb-2 border-b">
-                  <h4 className="text-sm font-semibold">Notifications</h4>
-                  {unreadNotifications > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setUnreadNotifications(0)}
-                      className="text-xs text-red-600 hover:text-red-500 font-medium flex items-center gap-1 cursor-pointer"
-                    >
-                      <CheckCheck className="size-3.5" />
-                      Mark all read
-                    </button>
-                  )}
-                </div>
-                <div className="space-y-2 text-xs">
-                  {unreadNotifications > 0 ? (
-                    <>
-                      <div className="rounded-lg bg-muted/60 p-2.5 transition-colors hover:bg-muted">
-                        <p className="font-medium text-foreground">
-                          🎬 New Content Available
-                        </p>
-                        <p className="text-muted-foreground mt-0.5">
-                          New trending episodes were added to CineTube today.
-                        </p>
-                      </div>
-                      <div className="rounded-lg bg-muted/60 p-2.5 transition-colors hover:bg-muted">
-                        <p className="font-medium text-foreground">
-                          🔔 System Update
-                        </p>
-                        <p className="text-muted-foreground mt-0.5">
-                          Dashboard features and security checks are updated.
-                        </p>
-                      </div>
-                    </>
-                  ) : (
-                    <p className="py-4 text-center text-muted-foreground">
-                      No unread notifications
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
+          {user && <NotificationDropdown />}
 
           {/* User Account / Dropdown */}
           {user ? (
