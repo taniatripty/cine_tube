@@ -33,7 +33,7 @@ export type MediaAvailability = {
   id: string
   mediaId?: string
   platformId?: string
-  streamingUrl: string
+  streamingUrl?: string
   region: string
   availableFrom: string | null
   availableUntil: string | null

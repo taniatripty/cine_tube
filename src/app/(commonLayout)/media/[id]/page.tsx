@@ -7,6 +7,7 @@ import {
   Clock3,
   Film,
   Heart,
+  LockKeyhole,
   MessageCircle,
   Star,
   Tag,
@@ -376,25 +377,44 @@ async function MediaDetailsContent({
             {availabilities.length > 0 && (
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {availabilities.map((availability) => (
-                  <a
-                    key={availability.id}
-                    href={availability.streamingUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-red-500"
-                  >
-                    {availability.Platform.logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={availability.Platform.logo}
-                        alt=""
-                        className="size-5 rounded object-contain"
-                      />
-                    ) : (
-                      <Tv className="size-4" aria-hidden="true" />
-                    )}
-                    Watch on {availability.Platform.name}
-                  </a>
+                  availability.streamingUrl ? (
+                    <a
+                      key={availability.id}
+                      href={availability.streamingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-red-500"
+                    >
+                      {availability.Platform.logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={availability.Platform.logo}
+                          alt=""
+                          className="size-5 rounded object-contain"
+                        />
+                      ) : (
+                        <Tv className="size-4" aria-hidden="true" />
+                      )}
+                      Watch on {availability.Platform.name}
+                    </a>
+                  ) : (
+                    <Button
+                      key={availability.id}
+                      type="button"
+                      disabled
+                      className="min-h-10 bg-red-600 px-4 text-white"
+                      aria-label={
+                        media.isPremium
+                          ? `Streaming link locked for ${availability.Platform.name}`
+                          : `Streaming unavailable on ${availability.Platform.name}`
+                      }
+                    >
+                      <LockKeyhole aria-hidden="true" />
+                      {media.isPremium
+                        ? `Unlock to watch on ${availability.Platform.name}`
+                        : `Streaming unavailable on ${availability.Platform.name}`}
+                    </Button>
+                  )
                 ))}
               </div>
             )}
@@ -842,19 +862,36 @@ async function MediaDetailsContent({
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <a
-                        href={availability.streamingUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-semibold text-foreground hover:text-red-600 transition"
-                      >
-                        {availability.Platform.name}
-                      </a>
+                      {availability.streamingUrl ? (
+                        <a
+                          href={availability.streamingUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-semibold text-foreground transition hover:text-red-600"
+                        >
+                          {availability.Platform.name}
+                        </a>
+                      ) : (
+                        <p className="font-semibold text-foreground">
+                          {availability.Platform.name}
+                        </p>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         Region: {availability.region}
                         {formatDate(availability.availableFrom) &&
                           ` · From ${formatDate(availability.availableFrom)}`}
                       </p>
+                      {!availability.streamingUrl && (
+                        <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          <LockKeyhole
+                            className="size-3"
+                            aria-hidden="true"
+                          />
+                          {media.isPremium
+                            ? "Premium access required"
+                            : "Streaming link unavailable"}
+                        </p>
+                      )}
                     </div>
                   </li>
                 ))}
