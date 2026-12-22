@@ -5,7 +5,6 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
   Clapperboard,
-  Search,
   LogOut,
   ExternalLink,
   LayoutDashboard,
@@ -17,7 +16,6 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { getIconComponent } from "@/lib/iconMapper"
@@ -195,33 +193,6 @@ export default function DashboardNavbarContent({
           </div>
         </div>
 
-        {/* Center Section: Search Bar */}
-        <div className="hidden flex-1 max-w-md mx-4 md:block">
-          <form
-            action="/search"
-            role="search"
-            className="relative flex items-center"
-          >
-            <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none"
-              aria-hidden="true"
-            />
-            <Input
-              name="q"
-              type="search"
-              placeholder={
-                isAdmin
-                  ? "Search media, users, logs..."
-                  : "Search movies, shows..."
-              }
-              className="h-9 w-full bg-muted/40 pl-9 pr-14 text-sm transition-colors focus-visible:bg-background"
-            />
-            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden h-5 select-none items-center rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-flex">
-              ⌘K
-            </kbd>
-          </form>
-        </div>
-
         {/* Right Section: Actions & User Menu */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Main Website Link */}
@@ -325,18 +296,6 @@ export default function DashboardNavbarContent({
       {/* Mobile Drawer/Dropdown Panel with navItems */}
       {isMobileMenuOpen && (
         <div className="absolute top-16 left-0 right-0 border-b bg-background p-4 shadow-lg md:hidden animate-in slide-in-from-top-2 duration-150 z-40 max-h-[calc(100vh-4rem)] overflow-y-auto">
-          <form action="/search" role="search" className="mb-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input
-                name="q"
-                type="search"
-                placeholder="Search..."
-                className="pl-9 text-sm"
-              />
-            </div>
-          </form>
-
           {/* Dynamic Navigation Items grouped by section */}
           <div className="flex flex-col gap-4 text-sm">
             {activeNavSections.map((section, sectionId) => (

@@ -4,9 +4,13 @@ import { httpClient } from "@/lib/axios/httpClient"
 import type { ApiResponse } from "@/types/api.types"
 
 export type SubscriptionPayment = {
-  amount: number | string
-  currency: string
-  status: string
+  id?: string
+  amount?: number | string | null
+  currency?: string | null
+  status?: string | null
+  invoiceUrl?: string | null
+  paidAt?: string | null
+  createdAt?: string | null
 }
 
 export type UserSubscription = {
@@ -16,7 +20,7 @@ export type UserSubscription = {
   cancelAtPeriodEnd: boolean
   createdAt: string
   currentPeriodEnd?: string | null
-  payment?: SubscriptionPayment | null
+  payment?: SubscriptionPayment[] | null
 }
 
 export type SubscriptionCheckoutResponse = {

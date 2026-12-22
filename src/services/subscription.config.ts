@@ -1,4 +1,3 @@
-export const WEEKLY_SUBSCRIPTION_PRICE_ID = "price_1UoneHCji8fIUDJkof8oP9U3"
-export const MONTHLY_SUBSCRIPTION_PRICE_ID = "price_1Uog5rCji8fIUDJkOrNQpjIw"
-export const THREE_MONTH_SUBSCRIPTION_PRICE_ID =
-  "price_1UonjyCji8fIUDJkARBckUyP"
+export const WEEKLY_SUBSCRIPTION_PRICE_ID = "price_1UoneHCji8fIUDJkof8oP9U3";
+export const MONTHLY_SUBSCRIPTION_PRICE_ID = "price_1Uog5rCji8fIUDJkOrNQpjIw";
+export const THREE_MONTH_SUBSCRIPTION_PRICE_ID ="price_1UonjyCji8fIUDJkARBckUyP";
