@@ -34,15 +34,29 @@ export default function NotificationDropdown() {
     <div className="relative">
       <button
         type="button"
-        className="relative flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className={`relative flex size-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+          data?.unreadCount
+            ? "bg-red-500/10 text-red-600 hover:bg-red-500/15 hover:text-red-700 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/60"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+        }`}
         aria-label={`View notifications${data?.unreadCount ? `, ${data.unreadCount} unread` : ""}`}
+        title={
+          data?.unreadCount
+            ? `${data.unreadCount} unread notification${data.unreadCount === 1 ? "" : "s"}`
+            : "View notifications"
+        }
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
       >
         <Bell className="size-4" aria-hidden="true" />
-        {!!data?.unreadCount && (
-          <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-red-600" />
-        )}
+        {data?.unreadCount ? (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-background bg-red-600 px-1 text-[10px] font-bold leading-none text-white shadow-sm"
+          >
+            {data.unreadCount > 9 ? "9+" : data.unreadCount}
+          </span>
+        ) : null}
       </button>
 
       {isOpen && (
