@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { Bell, CheckCheck, Circle } from "lucide-react"
 
 import {
@@ -16,6 +17,28 @@ interface NotificationFeedProps {
   initialData: NotificationListData
   compact?: boolean
   onUnreadCountChange?: (count: number) => void
+}
+
+const getNotificationAction = (
+  notification: Notification,
+): { href: string; label: string } | null => {
+  switch (notification.type) {
+    case "NEW_MEDIA_PUBLISHED":
+      return notification.entityType === "MEDIA" && notification.entityId
+        ? {
+            href: `/media/${encodeURIComponent(notification.entityId)}`,
+            label: "View media",
+          }
+        : null
+    case "REVIEW_APPROVED":
+    case "REVIEW_REJECTED":
+      return { href: "/user/dashboard/review", label: "View your reviews" }
+    case "COMMENT_APPROVED":
+    case "COMMENT_REJECTED":
+      return { href: "/user/dashboard/comment", label: "View your comments" }
+    default:
+      return null
+  }
 }
 
 export default function NotificationFeed({
@@ -141,50 +164,62 @@ export default function NotificationFeed({
         </div>
       ) : (
         <ul className={compact ? "max-h-96 space-y-2 overflow-y-auto py-2" : "divide-y"}>
-          {notifications.map((notification) => (
-            <li
-              key={notification.id}
-              className={`relative flex gap-3 ${compact ? "rounded-lg p-2.5" : "py-5"} ${
-                notification.readAt ? "" : "bg-red-500/[0.04]"
-              }`}
-            >
-              <Circle
-                className={`mt-1 size-2.5 shrink-0 ${
-                  notification.readAt
-                    ? "text-transparent"
-                    : "fill-red-600 text-red-600"
+          {notifications.map((notification) => {
+            const action = getNotificationAction(notification)
+
+            return (
+              <li
+                key={notification.id}
+                className={`relative flex gap-3 ${compact ? "rounded-lg p-2.5" : "py-5"} ${
+                  notification.readAt ? "" : "bg-red-500/[0.04]"
                 }`}
-                aria-label={notification.readAt ? "Read" : "Unread"}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{notification.title}</p>
-                <p className="mt-1 text-sm leading-5 text-muted-foreground">
-                  {notification.message}
-                </p>
-                <time
-                  className="mt-2 block text-xs text-muted-foreground"
-                  dateTime={notification.createdAt}
-                >
-                  {new Intl.DateTimeFormat("en-US", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                    timeZone: "UTC",
-                  }).format(new Date(notification.createdAt))}
-                </time>
-              </div>
-              {!notification.readAt && (
-                <button
-                  type="button"
-                  onClick={() => markAsRead(notification)}
-                  disabled={pendingId !== null || isMarkingAll}
-                  className="shrink-0 self-start text-xs font-medium text-red-600 hover:text-red-500 disabled:opacity-50"
-                  aria-label={`Mark "${notification.title}" as read`}
-                >
-                  {pendingId === notification.id ? "Saving..." : "Mark read"}
-                </button>
-              )}
-            </li>
-          ))}
+              >
+                <Circle
+                  className={`mt-1 size-2.5 shrink-0 ${
+                    notification.readAt
+                      ? "text-transparent"
+                      : "fill-red-600 text-red-600"
+                  }`}
+                  aria-label={notification.readAt ? "Read" : "Unread"}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{notification.title}</p>
+                  <p className="mt-1 text-sm leading-5 text-muted-foreground">
+                    {notification.message}
+                  </p>
+                  <time
+                    className="mt-2 block text-xs text-muted-foreground"
+                    dateTime={notification.createdAt}
+                  >
+                    {new Intl.DateTimeFormat("en-US", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                      timeZone: "UTC",
+                    }).format(new Date(notification.createdAt))}
+                  </time>
+                  {action && (
+                    <Link
+                      href={action.href}
+                      className="mt-2 inline-block text-xs font-medium text-red-600 hover:text-red-500"
+                    >
+                      {action.label}
+                    </Link>
+                  )}
+                </div>
+                {!notification.readAt && (
+                  <button
+                    type="button"
+                    onClick={() => markAsRead(notification)}
+                    disabled={pendingId !== null || isMarkingAll}
+                    className="shrink-0 self-start text-xs font-medium text-red-600 hover:text-red-500 disabled:opacity-50"
+                    aria-label={`Mark "${notification.title}" as read`}
+                  >
+                    {pendingId === notification.id ? "Saving..." : "Mark read"}
+                  </button>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>
