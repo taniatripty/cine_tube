@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import { Plus, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -38,6 +39,7 @@ const CREDIT_ROLES = [
   "DIRECTOR",
   "WRITER",
   "ACTOR",
+  "ACTRESS",
   "PRODUCER",
   "CINEMATOGRAPHER",
 ] as const
@@ -218,6 +220,7 @@ export default function CreateMediaForm({
       setResult(actionResult)
 
       if (actionResult.success) {
+        toast.success("Media created", { description: actionResult.message })
         form.reset()
         setCredits([])
         setAvailabilities([])

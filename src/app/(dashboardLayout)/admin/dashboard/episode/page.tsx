@@ -1,20 +1,104 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { Clapperboard } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { getAllMedia, getMediaById } from "@/services/media.services"
 import {
   createEpisodeAction,
   type CreateEpisodeActionResult,
 } from "@/services/episode.services"
 
+type SeriesOption = {
+  id: string
+  title: string
+  type: string
+}
+
+type SeasonOption = {
+  id: string
+  seasonNumber: number
+  title: string | null
+}
+
 export default function CreateEpisodePage() {
   const [isPending, setIsPending] = useState(false)
   const [result, setResult] = useState<CreateEpisodeActionResult | null>(null)
+  const [series, setSeries] = useState<SeriesOption[]>([])
+  const [seasons, setSeasons] = useState<SeasonOption[]>([])
+  const [selectedSeriesId, setSelectedSeriesId] = useState("")
+  const [isLoadingSeries, setIsLoadingSeries] = useState(true)
+  const [isLoadingSeasons, setIsLoadingSeasons] = useState(false)
+  const [selectionError, setSelectionError] = useState("")
+
+  useEffect(() => {
+    const loadSeries = async () => {
+      try {
+        const response = await getAllMedia<SeriesOption[]>({
+          type: "SERIES",
+          limit: "100",
+        })
+        setSeries(
+          (response.data ?? []).filter((item) => item.type === "SERIES"),
+        )
+      } catch (error) {
+        console.error("Failed to load series:", error)
+        setSelectionError("Unable to load series.")
+        toast.error("Unable to load series")
+      } finally {
+        setIsLoadingSeries(false)
+      }
+    }
+
+    void loadSeries()
+  }, [])
+
+  useEffect(() => {
+    if (!selectedSeriesId) {
+      return
+    }
+
+    let cancelled = false
+
+    const loadSeasons = async () => {
+      try {
+        const response = await getMediaById<{
+          seasons?: SeasonOption[] | null
+        }>(selectedSeriesId)
+        if (!cancelled) {
+          setSeasons(response.data?.seasons ?? [])
+        }
+      } catch (error) {
+        console.error("Failed to load seasons:", error)
+        if (!cancelled) {
+          setSelectionError("Unable to load seasons.")
+          toast.error("Unable to load seasons")
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingSeasons(false)
+        }
+      }
+    }
+
+    void loadSeasons()
+
+    return () => {
+      cancelled = true
+    }
+  }, [selectedSeriesId])
+
+  const handleSeriesChange = (seriesId: string) => {
+    setSelectedSeriesId(seriesId)
+    setSeasons([])
+    setSelectionError("")
+    setIsLoadingSeasons(Boolean(seriesId))
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -40,10 +124,12 @@ export default function CreateEpisodePage() {
         : null
 
     if (!seasonId || !title) {
+      const message = "A season and episode title are required."
       setResult({
         success: false,
-        message: "Season ID and episode title are required.",
+        message,
       })
+      toast.error("Unable to create episode", { description: message })
       return
     }
 
@@ -52,10 +138,12 @@ export default function CreateEpisodePage() {
       !Number.isInteger(episodeNumber) ||
       episodeNumber <= 0
     ) {
+      const message = "Episode number must be a positive whole number."
       setResult({
         success: false,
-        message: "Episode number must be a positive whole number.",
+        message,
       })
+      toast.error("Unable to create episode", { description: message })
       return
     }
 
@@ -63,10 +151,12 @@ export default function CreateEpisodePage() {
       runtime !== undefined &&
       (!Number.isInteger(runtime) || runtime <= 0)
     ) {
+      const message = "Runtime must be a positive whole number."
       setResult({
         success: false,
-        message: "Runtime must be a positive whole number.",
+        message,
       })
+      toast.error("Unable to create episode", { description: message })
       return
     }
 
@@ -89,17 +179,25 @@ export default function CreateEpisodePage() {
       setResult(actionResult)
 
       if (actionResult.success) {
+        toast.success("Episode created", { description: actionResult.message })
         form.reset()
+        setSelectedSeriesId("")
+      } else {
+        toast.error("Could not create episode", {
+          description: actionResult.message,
+        })
       }
     } catch (error) {
       console.error("Create episode form submission failed:", error)
+      const message =
+        error instanceof Error
+          ? `Unable to submit the episode details: ${error.message}`
+          : "Unable to submit the episode details. Please try again."
       setResult({
         success: false,
-        message:
-          error instanceof Error
-            ? `Unable to submit the episode details: ${error.message}`
-            : "Unable to submit the episode details. Please try again.",
+        message,
       })
+      toast.error("Could not create episode", { description: message })
     } finally {
       setIsPending(false)
     }
@@ -139,13 +237,64 @@ export default function CreateEpisodePage() {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="episode-season-id">Season ID</Label>
-            <Input
-              id="episode-season-id"
-              name="seasonId"
-              placeholder="Enter the season ID"
+            <Label htmlFor="episode-series-id">Series</Label>
+            <select
+              id="episode-series-id"
               required
-            />
+              value={selectedSeriesId}
+              disabled={isLoadingSeries || series.length === 0}
+              onChange={(event) => handleSeriesChange(event.target.value)}
+              className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <option value="" disabled>
+                {isLoadingSeries
+                  ? "Loading series..."
+                  : series.length === 0
+                    ? "No series available"
+                    : "Select a series"}
+              </option>
+              {series.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="episode-season-id">Season</Label>
+            <select
+              id="episode-season-id"
+              key={selectedSeriesId}
+              name="seasonId"
+              required
+              defaultValue=""
+              disabled={
+                !selectedSeriesId ||
+                isLoadingSeasons ||
+                seasons.length === 0
+              }
+              className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <option value="" disabled>
+                {isLoadingSeasons
+                  ? "Loading seasons..."
+                  : !selectedSeriesId
+                    ? "Select a series first"
+                    : seasons.length === 0
+                      ? "No seasons available"
+                      : "Select a season"}
+              </option>
+              {seasons.map((season) => (
+                <option key={season.id} value={season.id}>
+                  Season {season.seasonNumber}
+                  {season.title ? ` - ${season.title}` : ""}
+                </option>
+              ))}
+            </select>
+            {selectionError && (
+              <p className="text-sm text-destructive">{selectionError}</p>
+            )}
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">

@@ -1,19 +1,50 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { Clapperboard } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { getAllMedia } from "@/services/media.services"
 import {
   createSeasonAction,
   type CreateSeasonActionResult,
 } from "@/services/season.services"
 
+type SeriesOption = {
+  id: string
+  title: string
+  type: string
+}
+
 export default function CreateSeasonPage() {
   const [isPending, setIsPending] = useState(false)
   const [result, setResult] = useState<CreateSeasonActionResult | null>(null)
+  const [series, setSeries] = useState<SeriesOption[]>([])
+  const [isLoadingSeries, setIsLoadingSeries] = useState(true)
+  const [seriesError, setSeriesError] = useState("")
+
+  useEffect(() => {
+    const loadSeries = async () => {
+      try {
+        const response = await getAllMedia<SeriesOption[]>({
+          type: "SERIES",
+          limit: "100",
+        })
+        setSeries(
+          (response.data ?? []).filter((item) => item.type === "SERIES"),
+        )
+      } catch (error) {
+        console.error("Failed to load series:", error)
+        setSeriesError("Unable to load series.")
+      } finally {
+        setIsLoadingSeries(false)
+      }
+    }
+
+    void loadSeries()
+  }, [])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -27,7 +58,7 @@ export default function CreateSeasonPage() {
     const title = String(formData.get("title") ?? "").trim()
 
     if (!mediaId) {
-      setResult({ success: false, message: "Series ID is required." })
+      setResult({ success: false, message: "A series is required." })
       return
     }
 
@@ -81,7 +112,7 @@ export default function CreateSeasonPage() {
             Create season
           </h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            Add a season to an existing series using its media ID.
+            Add a season to an existing series.
           </p>
         </header>
 
@@ -103,16 +134,31 @@ export default function CreateSeasonPage() {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="season-media-id">Series media ID</Label>
-            <Input
+            <Label htmlFor="season-media-id">Series</Label>
+            <select
               id="season-media-id"
               name="mediaId"
-              placeholder="Enter the series media ID"
               required
-            />
-            <p className="text-sm text-muted-foreground">
-              The ID must belong to an existing series.
-            </p>
+              defaultValue=""
+              disabled={isLoadingSeries || series.length === 0}
+              className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <option value="" disabled>
+                {isLoadingSeries
+                  ? "Loading series..."
+                  : series.length === 0
+                    ? "No series available"
+                    : "Select a series"}
+              </option>
+              {series.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+            {seriesError && (
+              <p className="text-sm text-destructive">{seriesError}</p>
+            )}
           </div>
 
           <div className="space-y-2">
