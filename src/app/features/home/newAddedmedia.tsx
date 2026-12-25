@@ -83,7 +83,7 @@ export default async function NewAddedMedia() {
             No titles have been added yet.
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {media.map((item) => {
               const runtime = formatRuntime(item.runtime)
 
