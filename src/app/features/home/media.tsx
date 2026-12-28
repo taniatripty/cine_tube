@@ -1,6 +1,7 @@
 import { Clock3, Film, Star } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { isAuthenticationError } from "@/lib/axios/httpClient"
 import {
   getAllMedia,
   type MediaListQuery,
@@ -111,14 +112,29 @@ export default async function Media({
     )
     pagination = response.meta
   } catch (error) {
-    console.error("Failed to load media:", error)
+    const requiresSignIn = isAuthenticationError(error)
+    if (!requiresSignIn) {
+      console.error("Failed to load media:", error)
+    }
 
     return (
       <section className="px-4 py-12 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-          <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-            {mediaKind} could not be loaded. Please try again later.
+          <p className="mt-4 rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+            {requiresSignIn ? (
+              <>
+                <Link
+                  className="font-medium text-red-600 hover:underline"
+                  href="/login"
+                >
+                  Sign in
+                </Link>{" "}
+                to browse {mediaKind.toLowerCase()}.
+              </>
+            ) : (
+              `${mediaKind} could not be loaded. Please try again later.`
+            )}
           </p>
         </div>
       </section>

@@ -15,6 +15,25 @@ if (!API_BASE_URL) {
   );
 }
 
+export const isAuthenticationError = (error: unknown): boolean => {
+  if (!axios.isAxiosError(error)) {
+    return false;
+  }
+
+  if (error.response?.status === 401 || error.response?.status === 403) {
+    return true;
+  }
+
+  const responseData: unknown = error.response?.data;
+  return (
+    typeof responseData === "object" &&
+    responseData !== null &&
+    "message" in responseData &&
+    typeof responseData.message === "string" &&
+    /^unauthorized(?:\s|$)/i.test(responseData.message)
+  );
+};
+
 async function tryRefreshToken(
   accessToken: string,
   refreshToken: string,
@@ -93,7 +112,9 @@ const httpGet = async <TData>(
     });
     return response.data;
   } catch (error) {
-    console.error(`GET request to ${endpoint} failed:`, error);
+    if (!isAuthenticationError(error)) {
+      console.error(`GET request to ${endpoint} failed:`, error);
+    }
     throw error;
   }
 };

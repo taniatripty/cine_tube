@@ -1,6 +1,7 @@
 import { Film, Star } from "lucide-react"
 import Link from "next/link"
 
+import { isAuthenticationError } from "@/lib/axios/httpClient"
 import { getAllMedia } from "@/services/media.services"
 
 type PopularSeriesItem = {
@@ -31,14 +32,29 @@ export default async function PopularSeries() {
       )
       .slice(0, DISPLAY_LIMIT)
   } catch (error) {
-    console.error("Failed to load popular series:", error)
+    const requiresSignIn = isAuthenticationError(error)
+    if (!requiresSignIn) {
+      console.error("Failed to load popular series:", error)
+    }
 
     return (
       <section className="px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <h2 className="text-2xl font-bold tracking-tight">Popular series</h2>
-          <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-            Popular series could not be loaded. Please try again later.
+          <p className="mt-4 rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+            {requiresSignIn ? (
+              <>
+                <Link
+                  className="font-medium text-red-600 hover:underline"
+                  href="/login"
+                >
+                  Sign in
+                </Link>{" "}
+                to view popular series.
+              </>
+            ) : (
+              "Popular series could not be loaded. Please try again later."
+            )}
           </p>
         </div>
       </section>
