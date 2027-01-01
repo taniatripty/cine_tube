@@ -111,6 +111,19 @@ export type UserStats = {
     total: number
     byStatus: Record<string, number>
   }
+  charts: {
+    monthlyActivity: {
+      month: string
+      reviews: number
+      comments: number
+      payments: number
+      watchlist: number
+    }[]
+    reviewStatus: { name: string; value: number }[]
+    paymentStatus: { name: string; value: number }[]
+    mediaAccess: { name: string; value: number }[]
+    subscriptions: { name: string; value: number }[]
+  }
 }
 
 export async function getAdminStats(): Promise<ApiResponse<AdminStats>> {

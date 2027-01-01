@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react"
 
+import { UserStatsCharts } from "@/components/shared/dashboard/UserStatsCharts"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { UserStats } from "@/services/stats.services"
 
@@ -162,6 +163,8 @@ export function UserStatsDashboard({ stats }: { stats: UserStats }) {
           <StatCard key={card.title} {...card} />
         ))}
       </section>
+
+      <UserStatsCharts charts={stats.charts} />
 
       <section className="grid gap-6 xl:grid-cols-2">
         <Card>
