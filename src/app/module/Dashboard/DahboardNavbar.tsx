@@ -34,6 +34,7 @@ export default async function DashboardNavbar() {
         name: currentUser.name,
         email: currentUser.email,
         role,
+        image: currentUser.image,
       }
     }
   } catch (error) {

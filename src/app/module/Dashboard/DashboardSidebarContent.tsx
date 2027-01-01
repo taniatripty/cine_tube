@@ -86,9 +86,18 @@ export default function DashboardSidebarContent({
       <div className="border-t px-3 py-4">
         <div className="flex items-center gap-3">
           <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-            <span className="text-sm font-semibold text-primary">
-              {userInfo?.name ? userInfo.name.charAt(0).toUpperCase() : "U"}
-            </span>
+            {userInfo?.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={userInfo.image}
+                alt={`${userInfo.name} profile`}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              <span className="text-sm font-semibold text-primary">
+                {userInfo?.name?.trim().charAt(0).toUpperCase() || "U"}
+              </span>
+            )}
           </div>
 
           <div className="min-w-0 flex-1">

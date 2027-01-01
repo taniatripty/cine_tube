@@ -28,6 +28,7 @@ export type DashboardNavbarUser = {
   name: string
   email: string
   role?: string
+  image?: string | null
 }
 
 interface DashboardNavbarContentProps {
@@ -127,18 +128,12 @@ export default function DashboardNavbarContent({
     }
   }
 
-  const getInitials = (name?: string, email?: string) => {
-    if (name && name.trim()) {
-      const parts = name.trim().split(" ")
-      if (parts.length >= 2) {
-        return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-      }
-      return name.slice(0, 2).toUpperCase()
-    }
-    if (email && email.trim()) {
-      return email.slice(0, 2).toUpperCase()
-    }
-    return "U"
+  const getUserInitial = (name?: string, email?: string) => {
+    const nameInitial = name?.trim().charAt(0).toUpperCase()
+    if (nameInitial) return nameInitial
+
+    const emailInitial = email?.trim().charAt(0).toUpperCase()
+    return emailInitial || "U"
   }
 
   return (
@@ -219,8 +214,17 @@ export default function DashboardNavbarContent({
                 aria-expanded={isProfileOpen}
                 aria-haspopup="true"
               >
-                <div className="flex size-8 items-center justify-center rounded-full bg-gradient-to-tr from-red-600 to-rose-400 font-medium text-white shadow-sm text-xs">
-                  {getInitials(user.name, user.email)}
+                <div className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-red-600 to-rose-400 font-medium text-white shadow-sm text-xs">
+                  {user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.image}
+                      alt={`${user.name} profile`}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    getUserInitial(user.name, user.email)
+                  )}
                 </div>
                 <div className="hidden text-left sm:block">
                   <p className="max-w-[120px] truncate text-xs font-semibold leading-none">
@@ -238,8 +242,17 @@ export default function DashboardNavbarContent({
                 <div className="absolute right-0 mt-2 w-64 rounded-xl border bg-popover p-2 text-popover-foreground shadow-xl ring-1 ring-foreground/10 z-50 animate-in fade-in-0 zoom-in-95 duration-100">
                   {/* User Profile Card */}
                   <div className="flex items-center gap-3 p-2.5 rounded-lg bg-muted/50 mb-1">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-red-600 to-rose-400 font-semibold text-white text-sm">
-                      {getInitials(user.name, user.email)}
+                    <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-red-600 to-rose-400 font-semibold text-white text-sm">
+                      {user.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={user.image}
+                          alt={`${user.name} profile`}
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        getUserInitial(user.name, user.email)
+                      )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-semibold text-foreground">

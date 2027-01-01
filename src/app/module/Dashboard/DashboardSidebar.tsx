@@ -34,6 +34,7 @@ export default async function DashboardSidebar() {
         name: currentUser.name || "User",
         email: currentUser.email || "",
         role: role || "USER",
+        image: currentUser.image,
       }
     }
   } catch (error) {
